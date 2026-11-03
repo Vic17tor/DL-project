@@ -1,0 +1,66 @@
+{
+  "layers": [
+    {
+      "stage": "Input",
+      "shape": [
+        3,
+        32,
+        32
+      ],
+      "params": 0
+    },
+    {
+      "stage": "Conv1 (3x3,s1,p1) -> ReLU -> MaxPool(2,2)",
+      "shape": [
+        64,
+        16,
+        16
+      ],
+      "params": 1792
+    },
+    {
+      "stage": "Conv2 (3x3,s1,p1) -> ReLU -> MaxPool(2,2)",
+      "shape": [
+        192,
+        8,
+        8
+      ],
+      "params": 110784
+    },
+    {
+      "stage": "Conv3 (3x3,s1,p1) -> ReLU",
+      "shape": [
+        384,
+        8,
+        8
+      ],
+      "params": 663936
+    },
+    {
+      "stage": "Conv4 (3x3,s1,p1) -> ReLU",
+      "shape": [
+        256,
+        8,
+        8
+      ],
+      "params": 884992
+    },
+    {
+      "stage": "Conv5 (3x3,s1,p1) -> ReLU -> MaxPool(2,2)",
+      "shape": [
+        256,
+        4,
+        4
+      ],
+      "params": 590080
+    },
+    {
+      "stage": "Classifier (GAP -> Flatten -> Linear)",
+      "shape": [
+        10
+      ],
+      "params": 2570
+    }
+  ],
+  "total_params": 2254154
+}

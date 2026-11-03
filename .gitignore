@@ -1,0 +1,26 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# --- Datasets (never commit) ---
+data/
+cifar-10-batches-py/
+*.tar.gz
+
+# --- Model checkpoints / large artifacts (sync via scp, not git) ---
+*.pt
+*.pth
+checkpoints/
+runs/
+outputs/*.pt
+outputs/*.pth
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
