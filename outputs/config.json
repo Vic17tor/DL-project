@@ -1,6 +1,6 @@
 {
   "data": {
-    "root": "",
+    "root": "C:\\Users\\sengh\\Documents\\year 3\\DL\\project\\model",
     "num_classes": 10,
     "image_size": 32,
     "train_size": 45000,
@@ -8,14 +8,14 @@
     "test_size": 10000,
     "split_seed": 42,
     "mean": [
-      0.4914,
-      0.4822,
-      0.4465
+      0.491364,
+      0.482027,
+      0.446359
     ],
     "std": [
-      0.247,
-      0.2435,
-      0.2616
+      0.246836,
+      0.243273,
+      0.261367
     ],
     "num_workers": 0
   },
