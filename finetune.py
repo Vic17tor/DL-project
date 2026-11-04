@@ -1,0 +1,114 @@
+"""Fine-tuning / scratch training entry point (step 06/07).
+
+Two modes:
+
+  fine-tune  : resume from a pruned model's weights (inherited), 20 epochs,
+               lr 0.01 + cosine. Unstructured keeps a fixed mask re-applied
+               after every optimizer step (zeros cannot regrow).
+  scratch    : same compact architecture, random He init, 100 epochs, lr 0.1
+               + cosine (full training recipe).
+
+Both write per-epoch history and best/last checkpoints (resumable).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+
+import torch
+
+from config import Config
+from data import build_dataloaders
+from model import AlexNetCIFAR
+from train import get_device, set_threads, train_model
+from utils import seed_everything
+from prune import prune_unstructured, prune_structured, build_compact, apply_masks
+
+
+def _load_state(path, device):
+    ckpt = torch.load(path, map_location=device)
+    return ckpt.get("state_dict", ckpt.get("model", ckpt))
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Fine-tune or scratch training")
+    parser.add_argument("--data-dir", type=str, default="")
+    parser.add_argument("--method", type=str, required=True,
+                        choices=["unstructured", "structured"])
+    parser.add_argument("--ratio", type=float, required=True)
+    parser.add_argument("--mode", type=str, required=True,
+                        choices=["finetune", "scratch"])
+    parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--threads", type=int, default=0)
+    parser.add_argument("--resume", action="store_true")
+    parser.add_argument("--base-ckpt", type=str, default="",
+                        help="dense checkpoint to prune from (finetune/scratch)")
+    args = parser.parse_args()
+
+    if args.ratio not in (0.2, 0.4, 0.6, 0.8):
+        raise SystemExit("ratio must be one of 0.2/0.4/0.6/0.8")
+
+    base = os.path.dirname(os.path.abspath(__file__))
+    out_dir = os.path.join(base, "outputs")
+    ckpt_dir = os.path.join(base, "checkpoints")
+    indices_path = os.path.join(base, "outputs", "indices.npz")
+    meta_path = os.path.join(base, "outputs", "meta.json")
+
+    cfg = Config()
+    cfg.data.root = args.data_dir or base
+    if os.path.exists(meta_path):
+        with open(meta_path, encoding="utf-8") as f:
+            meta = json.load(f)
+        cfg.data.mean = tuple(meta["mean"])
+        cfg.data.std = tuple(meta["std"])
+
+    seed_everything(args.seed)
+    set_threads(args.threads)
+    device = get_device()
+
+    pct = int(round(args.ratio * 100))
+    tag = f"{args.method}_p{pct}_{args.mode}"
+
+    base_ckpt = args.base_ckpt or os.path.join(
+        ckpt_dir, f"best_baseline_seed{args.seed}.pt")
+    if not os.path.exists(base_ckpt):
+        raise SystemExit(f"base checkpoint not found: {base_ckpt}")
+
+    dense = AlexNetCIFAR(tuple(cfg.model.conv_channels), cfg.data.num_classes)
+    dense.load_state_dict(_load_state(base_ckpt, device))
+
+    if args.method == "structured":
+        # derive compact architecture from the dense weights, then either keep
+        # inherited slices (finetune) or re-init from scratch
+        _, keep = prune_structured(dense, args.ratio)
+        model = build_compact(dense, keep)
+        if args.mode == "scratch":
+            model.init_weights()
+        mask_fn = None
+    else:  # unstructured
+        model, masks = prune_unstructured(dense, args.ratio)
+        mask_fn = lambda m: apply_masks(m, masks)  # noqa: E731
+        # scratch is not defined for unstructured (shapes unchanged -> dense)
+        if args.mode == "scratch":
+            raise SystemExit("scratch mode is only for structured pruning")
+
+    epochs = cfg.train.finetune_epochs if args.mode == "finetune" else cfg.train.scratch_epochs
+    if args.mode == "finetune":
+        cfg.train.base_lr = cfg.train.finetune_lr
+
+    print(f"mode={args.mode} method={args.method} ratio={args.ratio} "
+          f"seed={args.seed} device={device} epochs={epochs} "
+          f"threads={args.threads or 'default'}", flush=True)
+
+    loaders = build_dataloaders(
+        cfg.data.root, indices_path, cfg.data.mean, cfg.data.std,
+        cfg.train.batch_size, num_workers=cfg.data.num_workers, seed=args.seed)
+
+    train_model(model, *loaders[:2], cfg, device, args.seed,
+                out_dir=out_dir, ckpt_dir=ckpt_dir, tag=tag,
+                epochs=epochs, resume=args.resume, mask_fn=mask_fn)
+
+
+if __name__ == "__main__":
+    main()

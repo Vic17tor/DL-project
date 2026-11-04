@@ -31,7 +31,7 @@ def set_threads(num_threads: int | None):
             pass
 
 
-def train_one_epoch(model, loader, optimizer, loss_fn, device):
+def train_one_epoch(model, loader, optimizer, loss_fn, device, mask_fn=None):
     model.train()
     running_loss = 0.0
     correct = 0
@@ -44,6 +44,8 @@ def train_one_epoch(model, loader, optimizer, loss_fn, device):
         loss = loss_fn(logits, y)
         loss.backward()
         optimizer.step()
+        if mask_fn is not None:
+            mask_fn(model)
         running_loss += loss.item() * x.size(0)
         correct += (logits.argmax(dim=1) == y).sum().item()
         total += x.size(0)
@@ -64,7 +66,7 @@ def _history_path(out_dir, tag, seed):
 
 def train_model(model, train_loader, val_loader, cfg, device, seed,
                 out_dir=".", ckpt_dir=None, tag="baseline", epochs=None,
-                resume=False):
+                resume=False, mask_fn=None):
     """Full training loop with cosine LR, best-val checkpoint and resumability.
 
     Writes after *every* epoch:
@@ -120,7 +122,8 @@ def train_model(model, train_loader, val_loader, cfg, device, seed,
 
     start = time.time()
     for epoch in range(start_epoch, epochs + 1):
-        tr_loss, tr_acc = train_one_epoch(model, train_loader, optimizer, loss_fn, device)
+        tr_loss, tr_acc = train_one_epoch(model, train_loader, optimizer, loss_fn,
+                                          device, mask_fn=mask_fn)
         val = evaluate(model, val_loader, device, loss_fn)
         scheduler.step()
         lr = optimizer.param_groups[0]["lr"]
