@@ -2,7 +2,7 @@
 #SBATCH --job-name=baseline
 #SBATCH --partition=a128m512u
 #SBATCH --cpus-per-task=32
-#SBATCH --mem=32G
+#SBATCH --mem=8G
 #SBATCH --time=04:00:00
 #SBATCH --array=0-2
 #SBATCH --output=logs/%x-%A_%a.out

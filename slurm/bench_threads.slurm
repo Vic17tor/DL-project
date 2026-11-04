@@ -2,7 +2,7 @@
 #SBATCH --job-name=bench_threads
 #SBATCH --partition=a128m512u
 #SBATCH --cpus-per-task=64
-#SBATCH --mem=64G
+#SBATCH --mem=8G
 #SBATCH --time=00:40:00
 #SBATCH --output=logs/%x-%j.out
 
