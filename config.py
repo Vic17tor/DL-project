@@ -24,6 +24,8 @@ class DataConfig:
     # step 01 recomputes them from the train split only and overwrites these.
     mean: tuple[float, float, float] = (0.4914, 0.4822, 0.4465)
     std: tuple[float, float, float] = (0.2470, 0.2435, 0.2616)
+    # Unused: the in-memory tensor loader (see data.build_dataloaders) does not
+    # use DataLoader workers — on Windows/HPC they were slower, not faster.
     num_workers: int = 0
 
 
