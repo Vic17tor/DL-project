@@ -180,4 +180,29 @@ ax.set_ylim(0.0, 0.95)
 ax.legend(fontsize=7, frameon=False)
 save(fig, "fig4_rq4_scratch_vs_ft")
 
+# ---- Fig S1: speedup vs batch size (RQ3 supplementary) ----
+lb = json.load(open(os.path.join(OUT, "latency_batchsize.json"), encoding="utf-8"))
+batches = [1, 8, 32, 128]
+fig, ax = plt.subplots(figsize=(4.6, 3.2))
+for key, color, label in (
+        ("structured_p20", "#6da7ec", "structured p20"),
+        ("structured_p40", "#5598e7", "structured p40"),
+        ("structured_p60", ORANGE, "structured p60"),
+        ("structured_p80", AQUA, "structured p80")):
+    spd = []
+    for b in batches:
+        bkey = str(b)
+        dense = lb["rows"][bkey]["dense"]
+        spd.append(dense / lb["rows"][bkey][key])
+    ax.plot(batches, spd, color=color, marker="o", markersize=4,
+            linewidth=1.6, label=label)
+ax.axhline(1.0, color=MUTED, linestyle=":", linewidth=1.2)
+ax.set_xlabel("batch size")
+ax.set_ylabel("measured speedup (×)")
+ax.set_xscale("log")
+ax.set_xticks(batches)
+ax.set_xticklabels([str(b) for b in batches])
+ax.legend(fontsize=7, frameon=False, title="structured", title_fontsize=7)
+save(fig, "figS1_speedup_vs_batchsize")
+
 print("\nAll figures written to", FIGDIR)
