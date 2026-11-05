@@ -43,6 +43,8 @@ def main():
     parser.add_argument("--threads", type=int, default=0)
     parser.add_argument("--lr", type=float, default=None,
                         help="override base learning rate")
+    parser.add_argument("--epochs", type=int, default=None,
+                        help="override epoch count")
     parser.add_argument("--tag", type=str, default=None,
                         help="override output tag (for diagnostic reruns)")
     parser.add_argument("--resume", action="store_true")
@@ -104,6 +106,8 @@ def main():
             raise SystemExit("scratch mode is only for structured pruning")
 
     epochs = cfg.train.finetune_epochs if args.mode == "finetune" else cfg.train.scratch_epochs
+    if args.epochs is not None:
+        epochs = args.epochs
     if args.mode == "finetune":
         cfg.train.base_lr = cfg.train.finetune_lr
     if args.lr is not None:
