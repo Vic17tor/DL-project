@@ -97,6 +97,10 @@ def main():
         mask_fn = None
     else:  # unstructured
         model, masks = prune_unstructured(dense, args.ratio)
+        # The mask must live on the same device as the weights: training moves
+        # the model to GPU, and mul_() rejects a CPU mask against CUDA weights.
+        model = model.to(device)
+        masks = {k: v.to(device) for k, v in masks.items()}
         mask_fn = lambda m: apply_masks(m, masks)  # noqa: E731
         # scratch is not defined for unstructured (shapes unchanged -> dense)
         if args.mode == "scratch":

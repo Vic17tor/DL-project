@@ -57,12 +57,16 @@ def unstructured_masks(model, ratio: float) -> dict:
 
 
 def apply_masks(model, masks: dict):
-    """Zero the masked weights in place (call after every optimizer step)."""
+    """Zero the masked weights in place (call after every optimizer step).
+
+    The mask is moved to the weight's device if it differs (masks are built from
+    a CPU model but training may run on GPU); ``.to`` is a no-op when they match.
+    """
     with torch.no_grad():
         for name, m in conv_modules(model):
             mask = masks.get(name)
             if mask is not None:
-                m.weight.mul_(mask)
+                m.weight.mul_(mask.to(m.weight.device))
 
 
 def prune_unstructured(model, ratio: float):
