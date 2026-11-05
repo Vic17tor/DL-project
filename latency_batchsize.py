@@ -21,11 +21,7 @@ from config import Config
 from model import AlexNetCIFAR
 from train import get_device, set_threads
 from prune import prune_unstructured, prune_structured, build_compact
-
-
-def _load_state(path, device):
-    ckpt = torch.load(path, map_location=device)
-    return ckpt.get("state_dict", ckpt.get("model", ckpt))
+from utils import load_checkpoint_state
 
 
 def measure(model, device, input_shape, batch, warmup=50, groups=5, repeats=100):
@@ -66,7 +62,7 @@ def main():
 
     dense_path = args.base_ckpt or os.path.join(ckpt_dir, "best_baseline_seed0.pt")
     dense = AlexNetCIFAR(tuple(cfg.model.conv_channels), cfg.data.num_classes)
-    dense.load_state_dict(_load_state(dense_path, device))
+    dense.load_state_dict(load_checkpoint_state(dense_path, device))
 
     models = {"dense": dense}
     for method in ("unstructured", "structured"):

@@ -26,11 +26,7 @@ from config import Config
 from model import AlexNetCIFAR
 from train import get_device, set_threads
 from prune import prune_unstructured, prune_structured, build_compact
-
-
-def _load_state(path, device):
-    ckpt = torch.load(path, map_location=device)
-    return ckpt.get("state_dict", ckpt.get("model", ckpt))
+from utils import load_checkpoint_state
 
 
 def measure_forward(model, device, input_shape, warmup=100, groups=10,
@@ -92,7 +88,7 @@ def main():
         raise SystemExit(f"dense checkpoint not found: {dense_path}")
 
     dense = AlexNetCIFAR(tuple(cfg.model.conv_channels), cfg.data.num_classes)
-    dense.load_state_dict(_load_state(dense_path, device))
+    dense.load_state_dict(load_checkpoint_state(dense_path, device))
 
     print(f"device={device} threads={args.threads or 'default'} "
           f"warmup={args.warmup} groups={args.groups} repeats={args.repeats}")

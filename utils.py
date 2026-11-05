@@ -11,6 +11,16 @@ import numpy as np
 import torch
 
 
+def load_checkpoint_state(path, device="cpu"):
+    """Load a checkpoint and return its state_dict.
+
+    Accepts both the baseline format (``{"state_dict": ...}``) and the
+    resumable-training format (``{"model": ...}``).
+    """
+    ckpt = torch.load(path, map_location=device)
+    return ckpt.get("state_dict", ckpt.get("model", ckpt))
+
+
 def seed_everything(seed: int):
     random.seed(seed)
     np.random.seed(seed)

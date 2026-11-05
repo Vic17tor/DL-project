@@ -22,13 +22,10 @@ from config import Config
 from data import build_dataloaders
 from model import AlexNetCIFAR
 from train import get_device, set_threads, train_model
-from utils import seed_everything
+from utils import load_checkpoint_state, seed_everything
 from prune import prune_unstructured, prune_structured, build_compact, apply_masks
 
 
-def _load_state(path, device):
-    ckpt = torch.load(path, map_location=device)
-    return ckpt.get("state_dict", ckpt.get("model", ckpt))
 
 
 def main():
@@ -82,7 +79,7 @@ def main():
         raise SystemExit(f"base checkpoint not found: {base_ckpt}")
 
     dense = AlexNetCIFAR(tuple(cfg.model.conv_channels), cfg.data.num_classes)
-    dense.load_state_dict(_load_state(base_ckpt, device))
+    dense.load_state_dict(load_checkpoint_state(base_ckpt, device))
 
     if args.method == "structured":
         # derive compact architecture from the dense weights, then either keep

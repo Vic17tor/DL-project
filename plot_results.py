@@ -144,14 +144,14 @@ save(fig, "fig2_rq2_accuracy_latency")
 
 # ---- Fig 3: RQ3 nominal MAC reduction vs speedup ----
 fig, ax = plt.subplots(figsize=(4.6, 3.2))
-dense_macs = 166922752
+_pe = json.load(open(os.path.join(OUT, "prune_eval.json"), encoding="utf-8"))
+dense_macs = [r for r in _pe if r["method"] == "dense"][0]["dense_macs"]
 for method, color in (("unstructured", BLUE), ("structured", ORANGE)):
     nom_drops, sp = [], []
     for ratio in RATIOS:
         key = f"{method}_p{int(ratio*100)}"
         # nominal MAC reduction
-        e = [r for r in json.load(open(os.path.join(OUT, "prune_eval.json"), encoding="utf-8"))
-             if r["method"] == method and abs(r["ratio"] - ratio) < 1e-6][0]
+        e = [r for r in _pe if r["method"] == method and abs(r["ratio"] - ratio) < 1e-6][0]
         nom_drops.append(1 - e["nominal_macs"] / dense_macs)
         sp.append(lat[key]["speedup"])
     ax.plot([d*100 for d in nom_drops], sp, color=color, marker="o",

@@ -25,14 +25,10 @@ from eval import evaluate
 from metrics import summary
 from model import AlexNetCIFAR
 from prune import (prune_unstructured, structured_keep_indices, build_compact)
+from utils import load_checkpoint_state
 
 RATIOS = (0.2, 0.4, 0.6, 0.8)
 METHODS = ("unstructured", "structured")
-
-
-def _load_state(path, device):
-    ckpt = torch.load(path, map_location=device)
-    return ckpt.get("state_dict", ckpt.get("model", ckpt))
 
 
 def make_pruned(dense, method, ratio):
@@ -75,7 +71,7 @@ def main():
             print(f"seed {seed}: missing dense checkpoint, skipped")
             continue
         dense = AlexNetCIFAR(tuple(cfg.model.conv_channels), cfg.data.num_classes)
-        dense.load_state_dict(_load_state(dense_path, "cpu"))
+        dense.load_state_dict(load_checkpoint_state(dense_path, "cpu"))
         dense_acc = evaluate(dense, val_loader, "cpu")["accuracy"]
         dense_eff = summary(dense)
         rows.append(dict(seed=seed, method="dense", ratio=0.0,
@@ -94,7 +90,7 @@ def main():
                     base, "checkpoints", f"best_{method}_p{pct}_finetune_seed{seed}.pt")
                 ft_acc = None
                 if os.path.exists(ft_path):
-                    model.load_state_dict(_load_state(ft_path, "cpu"))
+                    model.load_state_dict(load_checkpoint_state(ft_path, "cpu"))
                     ft_acc = evaluate(model, val_loader, "cpu")["accuracy"]
 
                 rows.append(dict(seed=seed, method=method, ratio=ratio,
