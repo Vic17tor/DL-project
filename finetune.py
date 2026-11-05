@@ -41,6 +41,10 @@ def main():
                         choices=["finetune", "scratch"])
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--threads", type=int, default=0)
+    parser.add_argument("--lr", type=float, default=None,
+                        help="override base learning rate")
+    parser.add_argument("--tag", type=str, default=None,
+                        help="override output tag (for diagnostic reruns)")
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--base-ckpt", type=str, default="",
                         help="dense checkpoint to prune from (finetune/scratch)")
@@ -68,7 +72,7 @@ def main():
     device = get_device()
 
     pct = int(round(args.ratio * 100))
-    tag = f"{args.method}_p{pct}_{args.mode}"
+    tag = args.tag or f"{args.method}_p{pct}_{args.mode}"
 
     base_ckpt = args.base_ckpt or os.path.join(
         ckpt_dir, f"best_baseline_seed{args.seed}.pt")
@@ -102,9 +106,11 @@ def main():
     epochs = cfg.train.finetune_epochs if args.mode == "finetune" else cfg.train.scratch_epochs
     if args.mode == "finetune":
         cfg.train.base_lr = cfg.train.finetune_lr
+    if args.lr is not None:
+        cfg.train.base_lr = args.lr
 
     print(f"mode={args.mode} method={args.method} ratio={args.ratio} "
-          f"seed={args.seed} device={device} epochs={epochs} "
+          f"seed={args.seed} device={device} epochs={epochs} lr={cfg.train.base_lr} "
           f"threads={args.threads or 'default'}", flush=True)
 
     loaders = build_dataloaders(
