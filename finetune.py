@@ -80,10 +80,16 @@ def main():
 
     if args.method == "structured":
         # derive compact architecture from the dense weights, then either keep
-        # inherited slices (finetune) or re-init from scratch
+        # inherited slices (finetune) or re-init *every* parameter from scratch
         _, keep = prune_structured(dense, args.ratio)
         model = build_compact(dense, keep)
         if args.mode == "scratch":
+            # build a fresh model with the same widths: conv gets He init and
+            # the Linear keeps PyTorch's default init. Re-writing init_weights()
+            # alone is NOT enough (it only touches Conv2d, which would leave the
+            # inherited, already-trained classifier in place).
+            num_classes = int(model.classifier[-1].out_features)
+            model = type(model)(tuple(model.conv_channels), num_classes)
             model.init_weights()
         mask_fn = None
     else:  # unstructured
