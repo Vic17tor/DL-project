@@ -1,0 +1,50 @@
+{
+  "device": "cpu",
+  "threads": 32,
+  "rows": {
+    "1": {
+      "dense": 0.7743451185524464,
+      "unstructured_p20": 0.7785756513476372,
+      "unstructured_p40": 0.7725901156663895,
+      "unstructured_p60": 0.7753028534352779,
+      "unstructured_p80": 0.7765437290072441,
+      "structured_p20": 0.5929300561547279,
+      "structured_p40": 0.4920181818306446,
+      "structured_p60": 0.383005253970623,
+      "structured_p80": 0.3080473467707634
+    },
+    "8": {
+      "dense": 2.1292863972485065,
+      "unstructured_p20": 2.185923717916012,
+      "unstructured_p40": 2.127957008779049,
+      "unstructured_p60": 2.115474361926317,
+      "unstructured_p80": 2.1157500706613064,
+      "structured_p20": 1.785458717495203,
+      "structured_p40": 1.4537146128714085,
+      "structured_p60": 1.1285346373915672,
+      "structured_p80": 0.8927276730537415
+    },
+    "32": {
+      "dense": 5.819322802126408,
+      "unstructured_p20": 5.865012668073177,
+      "unstructured_p40": 5.8285934291779995,
+      "unstructured_p60": 5.808554906398058,
+      "unstructured_p80": 5.62124727293849,
+      "structured_p20": 4.320648089051247,
+      "structured_p40": 3.0412814766168594,
+      "structured_p60": 1.9710564054548743,
+      "structured_p80": 1.2505837343633175
+    },
+    "128": {
+      "dense": 29.153866283595562,
+      "unstructured_p20": 28.927017357200384,
+      "unstructured_p40": 29.12264322862029,
+      "unstructured_p60": 29.169790782034397,
+      "unstructured_p80": 29.054561872035265,
+      "structured_p20": 19.136319402605295,
+      "structured_p40": 10.477209594100714,
+      "structured_p60": 6.195924393832684,
+      "structured_p80": 2.5622181221842766
+    }
+  }
+}
