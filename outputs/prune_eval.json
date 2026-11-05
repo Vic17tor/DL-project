@@ -1,0 +1,1136 @@
+[
+  {
+    "seed": 0,
+    "method": "dense",
+    "ratio": 0.0,
+    "acc_post": null,
+    "acc_finetuned": 0.9056,
+    "acc_scratch": null,
+    "tensor_parameters": 2254154,
+    "tensor_parameters_conv": 2251584,
+    "nonzero_weights_conv": 2250432,
+    "dense_macs": 166922752,
+    "nominal_macs": 166922752,
+    "sparsity_by_layer": {
+      "conv1": 0.0,
+      "conv2": 0.0,
+      "conv3": 0.0,
+      "conv4": 0.0,
+      "conv5": 0.0
+    },
+    "keep_counts": {
+      "conv1": [
+        64,
+        64
+      ],
+      "conv2": [
+        192,
+        192
+      ],
+      "conv3": [
+        384,
+        384
+      ],
+      "conv4": [
+        256,
+        256
+      ],
+      "conv5": [
+        256,
+        256
+      ]
+    }
+  },
+  {
+    "seed": 0,
+    "method": "unstructured",
+    "ratio": 0.2,
+    "acc_post": 0.9022,
+    "acc_finetuned": 0.903,
+    "acc_scratch": null,
+    "tensor_parameters": 2254154,
+    "tensor_parameters_conv": 2251584,
+    "nonzero_weights_conv": 1800346,
+    "dense_macs": 166922752,
+    "nominal_macs": 133538432,
+    "sparsity_by_layer": {
+      "conv1": 0.20023148148148148,
+      "conv2": 0.19999638310185186,
+      "conv3": 0.19999939718364199,
+      "conv4": 0.19999977394386573,
+      "conv5": 0.2000003390842014
+    },
+    "keep_counts": {
+      "conv1": [
+        64,
+        64
+      ],
+      "conv2": [
+        192,
+        192
+      ],
+      "conv3": [
+        384,
+        384
+      ],
+      "conv4": [
+        256,
+        250
+      ],
+      "conv5": [
+        256,
+        255
+      ]
+    }
+  },
+  {
+    "seed": 0,
+    "method": "unstructured",
+    "ratio": 0.4,
+    "acc_post": 0.8932,
+    "acc_finetuned": 0.903,
+    "acc_scratch": null,
+    "tensor_parameters": 2254154,
+    "tensor_parameters_conv": 2251584,
+    "nonzero_weights_conv": 1350259,
+    "dense_macs": 166922752,
+    "nominal_macs": 100154816,
+    "sparsity_by_layer": {
+      "conv1": 0.39988425925925924,
+      "conv2": 0.40000180844907407,
+      "conv3": 0.400000301408179,
+      "conv4": 0.39999954788773145,
+      "conv5": 0.4000006781684028
+    },
+    "keep_counts": {
+      "conv1": [
+        64,
+        64
+      ],
+      "conv2": [
+        192,
+        142
+      ],
+      "conv3": [
+        384,
+        381
+      ],
+      "conv4": [
+        256,
+        250
+      ],
+      "conv5": [
+        256,
+        255
+      ]
+    }
+  },
+  {
+    "seed": 0,
+    "method": "unstructured",
+    "ratio": 0.6,
+    "acc_post": 0.7746,
+    "acc_finetuned": 0.9016,
+    "acc_scratch": null,
+    "tensor_parameters": 2254154,
+    "tensor_parameters_conv": 2251584,
+    "nonzero_weights_conv": 900173,
+    "dense_macs": 166922752,
+    "nominal_macs": 66770496,
+    "sparsity_by_layer": {
+      "conv1": 0.6001157407407407,
+      "conv2": 0.5999981915509259,
+      "conv3": 0.599999698591821,
+      "conv4": 0.6000004521122685,
+      "conv5": 0.5999993218315972
+    },
+    "keep_counts": {
+      "conv1": [
+        64,
+        58
+      ],
+      "conv2": [
+        192,
+        135
+      ],
+      "conv3": [
+        384,
+        380
+      ],
+      "conv4": [
+        256,
+        250
+      ],
+      "conv5": [
+        256,
+        253
+      ]
+    }
+  },
+  {
+    "seed": 0,
+    "method": "unstructured",
+    "ratio": 0.8,
+    "acc_post": 0.2396,
+    "acc_finetuned": 0.8548,
+    "acc_scratch": null,
+    "tensor_parameters": 2254154,
+    "tensor_parameters_conv": 2251584,
+    "nonzero_weights_conv": 450086,
+    "dense_macs": 166922752,
+    "nominal_macs": 33386880,
+    "sparsity_by_layer": {
+      "conv1": 0.7997685185185185,
+      "conv2": 0.8000036168981481,
+      "conv3": 0.800000602816358,
+      "conv4": 0.8000002260561343,
+      "conv5": 0.7999996609157987
+    },
+    "keep_counts": {
+      "conv1": [
+        64,
+        43
+      ],
+      "conv2": [
+        192,
+        133
+      ],
+      "conv3": [
+        384,
+        374
+      ],
+      "conv4": [
+        256,
+        249
+      ],
+      "conv5": [
+        256,
+        248
+      ]
+    }
+  },
+  {
+    "seed": 0,
+    "method": "structured",
+    "ratio": 0.2,
+    "acc_post": 0.8432,
+    "acc_finetuned": 0.9012,
+    "acc_scratch": null,
+    "tensor_parameters": 1445187,
+    "tensor_parameters_conv": 1443127,
+    "nonzero_weights_conv": 1442205,
+    "dense_macs": 107196802,
+    "nominal_macs": 107196802,
+    "sparsity_by_layer": {
+      "conv1": 0.0,
+      "conv2": 0.0,
+      "conv3": 0.0,
+      "conv4": 0.0,
+      "conv5": 0.0
+    },
+    "keep_counts": {
+      "conv1": [
+        51,
+        51
+      ],
+      "conv2": [
+        154,
+        154
+      ],
+      "conv3": [
+        307,
+        307
+      ],
+      "conv4": [
+        205,
+        205
+      ],
+      "conv5": [
+        205,
+        205
+      ]
+    }
+  },
+  {
+    "seed": 0,
+    "method": "structured",
+    "ratio": 0.4,
+    "acc_post": 0.4854,
+    "acc_finetuned": 0.8938,
+    "acc_scratch": null,
+    "tensor_parameters": 812871,
+    "tensor_parameters_conv": 811321,
+    "nonzero_weights_conv": 810630,
+    "dense_macs": 60418180,
+    "nominal_macs": 60418180,
+    "sparsity_by_layer": {
+      "conv1": 0.0,
+      "conv2": 0.0,
+      "conv3": 0.0,
+      "conv4": 0.0,
+      "conv5": 0.0
+    },
+    "keep_counts": {
+      "conv1": [
+        38,
+        38
+      ],
+      "conv2": [
+        115,
+        115
+      ],
+      "conv3": [
+        230,
+        230
+      ],
+      "conv4": [
+        154,
+        154
+      ],
+      "conv5": [
+        154,
+        154
+      ]
+    }
+  },
+  {
+    "seed": 0,
+    "method": "structured",
+    "ratio": 0.6,
+    "acc_post": 0.261,
+    "acc_finetuned": 0.1002,
+    "acc_scratch": null,
+    "tensor_parameters": 361941,
+    "tensor_parameters_conv": 360911,
+    "nonzero_weights_conv": 360450,
+    "dense_macs": 27203196,
+    "nominal_macs": 27203196,
+    "sparsity_by_layer": {
+      "conv1": 0.0,
+      "conv2": 0.0,
+      "conv3": 0.0,
+      "conv4": 0.0,
+      "conv5": 0.0
+    },
+    "keep_counts": {
+      "conv1": [
+        26,
+        26
+      ],
+      "conv2": [
+        77,
+        77
+      ],
+      "conv3": [
+        154,
+        154
+      ],
+      "conv4": [
+        102,
+        102
+      ],
+      "conv5": [
+        102,
+        102
+      ]
+    }
+  },
+  {
+    "seed": 0,
+    "method": "structured",
+    "ratio": 0.8,
+    "acc_post": 0.086,
+    "acc_finetuned": 0.7996,
+    "acc_scratch": null,
+    "tensor_parameters": 90633,
+    "tensor_parameters_conv": 90113,
+    "nonzero_weights_conv": 89883,
+    "dense_macs": 6943614,
+    "nominal_macs": 6943614,
+    "sparsity_by_layer": {
+      "conv1": 0.0,
+      "conv2": 0.0,
+      "conv3": 0.0,
+      "conv4": 0.0,
+      "conv5": 0.0
+    },
+    "keep_counts": {
+      "conv1": [
+        13,
+        13
+      ],
+      "conv2": [
+        38,
+        38
+      ],
+      "conv3": [
+        77,
+        77
+      ],
+      "conv4": [
+        51,
+        51
+      ],
+      "conv5": [
+        51,
+        51
+      ]
+    }
+  },
+  {
+    "seed": 1,
+    "method": "dense",
+    "ratio": 0.0,
+    "acc_post": null,
+    "acc_finetuned": 0.9034,
+    "acc_scratch": null,
+    "tensor_parameters": 2254154,
+    "tensor_parameters_conv": 2251584,
+    "nonzero_weights_conv": 2250432,
+    "dense_macs": 166922752,
+    "nominal_macs": 166922752,
+    "sparsity_by_layer": {
+      "conv1": 0.0,
+      "conv2": 0.0,
+      "conv3": 0.0,
+      "conv4": 0.0,
+      "conv5": 0.0
+    },
+    "keep_counts": {
+      "conv1": [
+        64,
+        64
+      ],
+      "conv2": [
+        192,
+        192
+      ],
+      "conv3": [
+        384,
+        384
+      ],
+      "conv4": [
+        256,
+        256
+      ],
+      "conv5": [
+        256,
+        256
+      ]
+    }
+  },
+  {
+    "seed": 1,
+    "method": "unstructured",
+    "ratio": 0.2,
+    "acc_post": 0.902,
+    "acc_finetuned": 0.8994,
+    "acc_scratch": null,
+    "tensor_parameters": 2254154,
+    "tensor_parameters_conv": 2251584,
+    "nonzero_weights_conv": 1800346,
+    "dense_macs": 166922752,
+    "nominal_macs": 133538432,
+    "sparsity_by_layer": {
+      "conv1": 0.20023148148148148,
+      "conv2": 0.19999638310185186,
+      "conv3": 0.19999939718364199,
+      "conv4": 0.19999977394386573,
+      "conv5": 0.2000003390842014
+    },
+    "keep_counts": {
+      "conv1": [
+        64,
+        64
+      ],
+      "conv2": [
+        192,
+        165
+      ],
+      "conv3": [
+        384,
+        378
+      ],
+      "conv4": [
+        256,
+        256
+      ],
+      "conv5": [
+        256,
+        256
+      ]
+    }
+  },
+  {
+    "seed": 1,
+    "method": "unstructured",
+    "ratio": 0.4,
+    "acc_post": 0.897,
+    "acc_finetuned": 0.9,
+    "acc_scratch": null,
+    "tensor_parameters": 2254154,
+    "tensor_parameters_conv": 2251584,
+    "nonzero_weights_conv": 1350259,
+    "dense_macs": 166922752,
+    "nominal_macs": 100154816,
+    "sparsity_by_layer": {
+      "conv1": 0.39988425925925924,
+      "conv2": 0.40000180844907407,
+      "conv3": 0.400000301408179,
+      "conv4": 0.39999954788773145,
+      "conv5": 0.4000006781684028
+    },
+    "keep_counts": {
+      "conv1": [
+        64,
+        62
+      ],
+      "conv2": [
+        192,
+        161
+      ],
+      "conv3": [
+        384,
+        378
+      ],
+      "conv4": [
+        256,
+        256
+      ],
+      "conv5": [
+        256,
+        255
+      ]
+    }
+  },
+  {
+    "seed": 1,
+    "method": "unstructured",
+    "ratio": 0.6,
+    "acc_post": 0.762,
+    "acc_finetuned": 0.9006,
+    "acc_scratch": null,
+    "tensor_parameters": 2254154,
+    "tensor_parameters_conv": 2251584,
+    "nonzero_weights_conv": 900173,
+    "dense_macs": 166922752,
+    "nominal_macs": 66770496,
+    "sparsity_by_layer": {
+      "conv1": 0.6001157407407407,
+      "conv2": 0.5999981915509259,
+      "conv3": 0.599999698591821,
+      "conv4": 0.6000004521122685,
+      "conv5": 0.5999993218315972
+    },
+    "keep_counts": {
+      "conv1": [
+        64,
+        61
+      ],
+      "conv2": [
+        192,
+        161
+      ],
+      "conv3": [
+        384,
+        377
+      ],
+      "conv4": [
+        256,
+        256
+      ],
+      "conv5": [
+        256,
+        252
+      ]
+    }
+  },
+  {
+    "seed": 1,
+    "method": "unstructured",
+    "ratio": 0.8,
+    "acc_post": 0.2284,
+    "acc_finetuned": 0.6546,
+    "acc_scratch": null,
+    "tensor_parameters": 2254154,
+    "tensor_parameters_conv": 2251584,
+    "nonzero_weights_conv": 450086,
+    "dense_macs": 166922752,
+    "nominal_macs": 33386880,
+    "sparsity_by_layer": {
+      "conv1": 0.7997685185185185,
+      "conv2": 0.8000036168981481,
+      "conv3": 0.800000602816358,
+      "conv4": 0.8000002260561343,
+      "conv5": 0.7999996609157987
+    },
+    "keep_counts": {
+      "conv1": [
+        64,
+        41
+      ],
+      "conv2": [
+        192,
+        158
+      ],
+      "conv3": [
+        384,
+        377
+      ],
+      "conv4": [
+        256,
+        254
+      ],
+      "conv5": [
+        256,
+        247
+      ]
+    }
+  },
+  {
+    "seed": 1,
+    "method": "structured",
+    "ratio": 0.2,
+    "acc_post": 0.8352,
+    "acc_finetuned": 0.9002,
+    "acc_scratch": null,
+    "tensor_parameters": 1445187,
+    "tensor_parameters_conv": 1443127,
+    "nonzero_weights_conv": 1442205,
+    "dense_macs": 107196802,
+    "nominal_macs": 107196802,
+    "sparsity_by_layer": {
+      "conv1": 0.0,
+      "conv2": 0.0,
+      "conv3": 0.0,
+      "conv4": 0.0,
+      "conv5": 0.0
+    },
+    "keep_counts": {
+      "conv1": [
+        51,
+        51
+      ],
+      "conv2": [
+        154,
+        154
+      ],
+      "conv3": [
+        307,
+        307
+      ],
+      "conv4": [
+        205,
+        205
+      ],
+      "conv5": [
+        205,
+        205
+      ]
+    }
+  },
+  {
+    "seed": 1,
+    "method": "structured",
+    "ratio": 0.4,
+    "acc_post": 0.466,
+    "acc_finetuned": 0.888,
+    "acc_scratch": null,
+    "tensor_parameters": 812871,
+    "tensor_parameters_conv": 811321,
+    "nonzero_weights_conv": 810630,
+    "dense_macs": 60418180,
+    "nominal_macs": 60418180,
+    "sparsity_by_layer": {
+      "conv1": 0.0,
+      "conv2": 0.0,
+      "conv3": 0.0,
+      "conv4": 0.0,
+      "conv5": 0.0
+    },
+    "keep_counts": {
+      "conv1": [
+        38,
+        38
+      ],
+      "conv2": [
+        115,
+        115
+      ],
+      "conv3": [
+        230,
+        230
+      ],
+      "conv4": [
+        154,
+        154
+      ],
+      "conv5": [
+        154,
+        154
+      ]
+    }
+  },
+  {
+    "seed": 1,
+    "method": "structured",
+    "ratio": 0.6,
+    "acc_post": 0.2496,
+    "acc_finetuned": 0.7986,
+    "acc_scratch": null,
+    "tensor_parameters": 361941,
+    "tensor_parameters_conv": 360911,
+    "nonzero_weights_conv": 360450,
+    "dense_macs": 27203196,
+    "nominal_macs": 27203196,
+    "sparsity_by_layer": {
+      "conv1": 0.0,
+      "conv2": 0.0,
+      "conv3": 0.0,
+      "conv4": 0.0,
+      "conv5": 0.0
+    },
+    "keep_counts": {
+      "conv1": [
+        26,
+        26
+      ],
+      "conv2": [
+        77,
+        77
+      ],
+      "conv3": [
+        154,
+        154
+      ],
+      "conv4": [
+        102,
+        102
+      ],
+      "conv5": [
+        102,
+        102
+      ]
+    }
+  },
+  {
+    "seed": 1,
+    "method": "structured",
+    "ratio": 0.8,
+    "acc_post": 0.1002,
+    "acc_finetuned": 0.8308,
+    "acc_scratch": null,
+    "tensor_parameters": 90633,
+    "tensor_parameters_conv": 90113,
+    "nonzero_weights_conv": 89883,
+    "dense_macs": 6943614,
+    "nominal_macs": 6943614,
+    "sparsity_by_layer": {
+      "conv1": 0.0,
+      "conv2": 0.0,
+      "conv3": 0.0,
+      "conv4": 0.0,
+      "conv5": 0.0
+    },
+    "keep_counts": {
+      "conv1": [
+        13,
+        13
+      ],
+      "conv2": [
+        38,
+        38
+      ],
+      "conv3": [
+        77,
+        77
+      ],
+      "conv4": [
+        51,
+        51
+      ],
+      "conv5": [
+        51,
+        51
+      ]
+    }
+  },
+  {
+    "seed": 2,
+    "method": "dense",
+    "ratio": 0.0,
+    "acc_post": null,
+    "acc_finetuned": 0.9054,
+    "acc_scratch": null,
+    "tensor_parameters": 2254154,
+    "tensor_parameters_conv": 2251584,
+    "nonzero_weights_conv": 2250432,
+    "dense_macs": 166922752,
+    "nominal_macs": 166922752,
+    "sparsity_by_layer": {
+      "conv1": 0.0,
+      "conv2": 0.0,
+      "conv3": 0.0,
+      "conv4": 0.0,
+      "conv5": 0.0
+    },
+    "keep_counts": {
+      "conv1": [
+        64,
+        64
+      ],
+      "conv2": [
+        192,
+        192
+      ],
+      "conv3": [
+        384,
+        384
+      ],
+      "conv4": [
+        256,
+        256
+      ],
+      "conv5": [
+        256,
+        256
+      ]
+    }
+  },
+  {
+    "seed": 2,
+    "method": "unstructured",
+    "ratio": 0.2,
+    "acc_post": 0.9046,
+    "acc_finetuned": 0.9038,
+    "acc_scratch": null,
+    "tensor_parameters": 2254154,
+    "tensor_parameters_conv": 2251584,
+    "nonzero_weights_conv": 1800346,
+    "dense_macs": 166922752,
+    "nominal_macs": 133538432,
+    "sparsity_by_layer": {
+      "conv1": 0.20023148148148148,
+      "conv2": 0.19999638310185186,
+      "conv3": 0.19999939718364199,
+      "conv4": 0.19999977394386573,
+      "conv5": 0.2000003390842014
+    },
+    "keep_counts": {
+      "conv1": [
+        64,
+        64
+      ],
+      "conv2": [
+        192,
+        178
+      ],
+      "conv3": [
+        384,
+        383
+      ],
+      "conv4": [
+        256,
+        256
+      ],
+      "conv5": [
+        256,
+        256
+      ]
+    }
+  },
+  {
+    "seed": 2,
+    "method": "unstructured",
+    "ratio": 0.4,
+    "acc_post": 0.8922,
+    "acc_finetuned": 0.9036,
+    "acc_scratch": null,
+    "tensor_parameters": 2254154,
+    "tensor_parameters_conv": 2251584,
+    "nonzero_weights_conv": 1350259,
+    "dense_macs": 166922752,
+    "nominal_macs": 100154816,
+    "sparsity_by_layer": {
+      "conv1": 0.39988425925925924,
+      "conv2": 0.40000180844907407,
+      "conv3": 0.400000301408179,
+      "conv4": 0.39999954788773145,
+      "conv5": 0.4000006781684028
+    },
+    "keep_counts": {
+      "conv1": [
+        64,
+        64
+      ],
+      "conv2": [
+        192,
+        178
+      ],
+      "conv3": [
+        384,
+        381
+      ],
+      "conv4": [
+        256,
+        256
+      ],
+      "conv5": [
+        256,
+        256
+      ]
+    }
+  },
+  {
+    "seed": 2,
+    "method": "unstructured",
+    "ratio": 0.6,
+    "acc_post": 0.7338,
+    "acc_finetuned": 0.9028,
+    "acc_scratch": null,
+    "tensor_parameters": 2254154,
+    "tensor_parameters_conv": 2251584,
+    "nonzero_weights_conv": 900173,
+    "dense_macs": 166922752,
+    "nominal_macs": 66770496,
+    "sparsity_by_layer": {
+      "conv1": 0.6001157407407407,
+      "conv2": 0.5999981915509259,
+      "conv3": 0.599999698591821,
+      "conv4": 0.6000004521122685,
+      "conv5": 0.5999993218315972
+    },
+    "keep_counts": {
+      "conv1": [
+        64,
+        60
+      ],
+      "conv2": [
+        192,
+        176
+      ],
+      "conv3": [
+        384,
+        381
+      ],
+      "conv4": [
+        256,
+        256
+      ],
+      "conv5": [
+        256,
+        253
+      ]
+    }
+  },
+  {
+    "seed": 2,
+    "method": "unstructured",
+    "ratio": 0.8,
+    "acc_post": 0.1082,
+    "acc_finetuned": 0.5772,
+    "acc_scratch": null,
+    "tensor_parameters": 2254154,
+    "tensor_parameters_conv": 2251584,
+    "nonzero_weights_conv": 450086,
+    "dense_macs": 166922752,
+    "nominal_macs": 33386880,
+    "sparsity_by_layer": {
+      "conv1": 0.7997685185185185,
+      "conv2": 0.8000036168981481,
+      "conv3": 0.800000602816358,
+      "conv4": 0.8000002260561343,
+      "conv5": 0.7999996609157987
+    },
+    "keep_counts": {
+      "conv1": [
+        64,
+        39
+      ],
+      "conv2": [
+        192,
+        175
+      ],
+      "conv3": [
+        384,
+        381
+      ],
+      "conv4": [
+        256,
+        256
+      ],
+      "conv5": [
+        256,
+        247
+      ]
+    }
+  },
+  {
+    "seed": 2,
+    "method": "structured",
+    "ratio": 0.2,
+    "acc_post": 0.8386,
+    "acc_finetuned": 0.8996,
+    "acc_scratch": null,
+    "tensor_parameters": 1445187,
+    "tensor_parameters_conv": 1443127,
+    "nonzero_weights_conv": 1442205,
+    "dense_macs": 107196802,
+    "nominal_macs": 107196802,
+    "sparsity_by_layer": {
+      "conv1": 0.0,
+      "conv2": 0.0,
+      "conv3": 0.0,
+      "conv4": 0.0,
+      "conv5": 0.0
+    },
+    "keep_counts": {
+      "conv1": [
+        51,
+        51
+      ],
+      "conv2": [
+        154,
+        154
+      ],
+      "conv3": [
+        307,
+        307
+      ],
+      "conv4": [
+        205,
+        205
+      ],
+      "conv5": [
+        205,
+        205
+      ]
+    }
+  },
+  {
+    "seed": 2,
+    "method": "structured",
+    "ratio": 0.4,
+    "acc_post": 0.4606,
+    "acc_finetuned": 0.8918,
+    "acc_scratch": null,
+    "tensor_parameters": 812871,
+    "tensor_parameters_conv": 811321,
+    "nonzero_weights_conv": 810630,
+    "dense_macs": 60418180,
+    "nominal_macs": 60418180,
+    "sparsity_by_layer": {
+      "conv1": 0.0,
+      "conv2": 0.0,
+      "conv3": 0.0,
+      "conv4": 0.0,
+      "conv5": 0.0
+    },
+    "keep_counts": {
+      "conv1": [
+        38,
+        38
+      ],
+      "conv2": [
+        115,
+        115
+      ],
+      "conv3": [
+        230,
+        230
+      ],
+      "conv4": [
+        154,
+        154
+      ],
+      "conv5": [
+        154,
+        154
+      ]
+    }
+  },
+  {
+    "seed": 2,
+    "method": "structured",
+    "ratio": 0.6,
+    "acc_post": 0.153,
+    "acc_finetuned": 0.6576,
+    "acc_scratch": null,
+    "tensor_parameters": 361941,
+    "tensor_parameters_conv": 360911,
+    "nonzero_weights_conv": 360450,
+    "dense_macs": 27203196,
+    "nominal_macs": 27203196,
+    "sparsity_by_layer": {
+      "conv1": 0.0,
+      "conv2": 0.0,
+      "conv3": 0.0,
+      "conv4": 0.0,
+      "conv5": 0.0
+    },
+    "keep_counts": {
+      "conv1": [
+        26,
+        26
+      ],
+      "conv2": [
+        77,
+        77
+      ],
+      "conv3": [
+        154,
+        154
+      ],
+      "conv4": [
+        102,
+        102
+      ],
+      "conv5": [
+        102,
+        102
+      ]
+    }
+  },
+  {
+    "seed": 2,
+    "method": "structured",
+    "ratio": 0.8,
+    "acc_post": 0.0998,
+    "acc_finetuned": 0.7358,
+    "acc_scratch": null,
+    "tensor_parameters": 90633,
+    "tensor_parameters_conv": 90113,
+    "nonzero_weights_conv": 89883,
+    "dense_macs": 6943614,
+    "nominal_macs": 6943614,
+    "sparsity_by_layer": {
+      "conv1": 0.0,
+      "conv2": 0.0,
+      "conv3": 0.0,
+      "conv4": 0.0,
+      "conv5": 0.0
+    },
+    "keep_counts": {
+      "conv1": [
+        13,
+        13
+      ],
+      "conv2": [
+        38,
+        38
+      ],
+      "conv3": [
+        77,
+        77
+      ],
+      "conv4": [
+        51,
+        51
+      ],
+      "conv5": [
+        51,
+        51
+      ]
+    }
+  }
+]
