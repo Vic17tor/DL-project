@@ -4,7 +4,7 @@
 #SBATCH --gres=gpu:a800:1
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=32G
-#SBATCH --time=04:00:00
+#SBATCH --time=08:00:00
 #SBATCH --output=logs/gpuall-%j.out
 
 # Submit:  sbatch slurm/gpu/run_all.slurm
