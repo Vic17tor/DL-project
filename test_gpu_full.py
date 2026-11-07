@@ -11,6 +11,9 @@ Usage:  python test_gpu_full.py
 """
 from __future__ import annotations
 
+import os
+import socket
+
 import torch
 
 from model import AlexNetCIFAR
@@ -28,8 +31,16 @@ def check(cond, msg):
 
 
 def main():
+    # diagnostics first: if CUDA is missing we want to know where/how we ran
+    print(f"host={socket.gethostname()}")
+    print(f"CUDA_VISIBLE_DEVICES={os.environ.get('CUDA_VISIBLE_DEVICES', '<unset>')}")
+    print(f"torch={torch.__version__}")
+    print(f"cuda_available={torch.cuda.is_available()} device_count={torch.cuda.device_count()}")
+
     device = get_device()
-    assert device.type == "cuda", f"expected cuda, got {device}"
+    assert device.type == "cuda", (
+        f"expected cuda, got {device} (host={socket.gethostname()}, "
+        f"CUDA_VISIBLE_DEVICES={os.environ.get('CUDA_VISIBLE_DEVICES', '<unset>')})")
     print(f"device={device}  {torch.cuda.get_device_name(0)}")
 
     torch.manual_seed(0)
