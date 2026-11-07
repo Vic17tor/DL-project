@@ -42,8 +42,11 @@ def main():
     masks = {k: v.to(device) for k, v in masks.items()}
     for n, mod in pruned.named_modules():
         if n in masks:
-            check(masks[n].device == mod.weight.device == device,
-                  f"unstructured mask on device ({n})")
+            # NOTE: torch.device('cuda') != torch.device('cuda:0'), so compare
+            # the actual tensor devices and only the device type against `device`.
+            check(masks[n].device == mod.weight.device
+                  and masks[n].device.type == device.type,
+                  f"unstructured mask on device ({n}: {masks[n].device} vs {mod.weight.device})")
     with torch.no_grad():
         for p in pruned.parameters():
             p.add_(0.05)
@@ -58,7 +61,7 @@ def main():
     keep = prune_structured(dense, 0.6)[1]
     compact = build_compact(dense, keep)   # dense on cuda, compact should be cuda
     compact = compact.to(device)
-    check(next(compact.parameters()).device == device,
+    check(next(compact.parameters()).device.type == device.type,
           "compact model on CUDA after build_compact")
     x = torch.randn(4, 3, 32, 32, device=device)
     with torch.no_grad():
@@ -75,10 +78,10 @@ def main():
     for method in ("unstructured", "structured"):
         model, masks_ = build_finetune_model(cfg, "/tmp/_dense_probe.pt", method, 0.4, device)
         model = model.to(device)
-        check(next(model.parameters()).device == device,
+        check(next(model.parameters()).device.type == device.type,
               f"finetune build ({method}) on CUDA")
     scratch = build_scratch_model(cfg, "/tmp/_dense_probe.pt", 0.4).to(device)
-    check(next(scratch.parameters()).device == device, "scratch build on CUDA")
+    check(next(scratch.parameters()).device.type == device.type, "scratch build on CUDA")
     print()
 
     # 4. metrics on CUDA model
