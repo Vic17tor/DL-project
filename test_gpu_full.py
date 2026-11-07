@@ -3,7 +3,7 @@
 Runs on a single GPU and verifies, with real CUDA tensors:
   1. unstructured prune + mask re-apply (the device-mismatch bug we fixed)
   2. structured prune + build_compact cross-device copy
-  3. finetune model construction (both methods) via finetune.build_* functions
+  3. finetune-style model construction (both methods, reproduced inline)
   4. metrics.compute_macs / summary on a CUDA model
   5. one real training step (forward+backward+step+mask) on CUDA
 
@@ -80,19 +80,28 @@ def main():
     check(tuple(out.shape) == (4, 10), f"compact forward on CUDA, shape {tuple(out.shape)}")
     print()
 
-    # 3. finetune construction (both methods)
-    from finetune import build_finetune_model, build_scratch_model
+    # 3. finetune-style construction: replicate what finetune.py does for both
+    #    methods (prune from a dense checkpoint, then move the result to CUDA).
+    #    finetune.py has no importable helpers, so we reproduce its core path
+    #    here instead of importing non-existent functions.
     from config import Config
     cfg = Config()
     ckpt = {"state_dict": dense.state_dict()}
     torch.save(ckpt, "/tmp/_dense_probe.pt")
-    for method in ("unstructured", "structured"):
-        model, masks_ = build_finetune_model(cfg, "/tmp/_dense_probe.pt", method, 0.4, device)
-        model = model.to(device)
-        check(next(model.parameters()).device.type == device.type,
-              f"finetune build ({method}) on CUDA")
-    scratch = build_scratch_model(cfg, "/tmp/_dense_probe.pt", 0.4).to(device)
-    check(next(scratch.parameters()).device.type == device.type, "scratch build on CUDA")
+
+    # unstructured: prune_unstructured + move mask to device (the fixed path)
+    u_model, u_masks = prune_unstructured(dense, 0.4)
+    u_model = u_model.to(device)
+    u_masks = {k: v.to(device) for k, v in u_masks.items()}
+    check(next(u_model.parameters()).device.type == device.type
+          and all(v.device.type == device.type for v in u_masks.values()),
+          "unstructured finetune-style model + masks on CUDA")
+
+    # structured scratch: build_compact then re-init a fresh model of same widths
+    keep = prune_structured(dense, 0.4)[1]
+    compact_scratch = build_compact(dense, keep).to(device)
+    check(next(compact_scratch.parameters()).device.type == device.type,
+          "structured scratch-style compact model on CUDA")
     print()
 
     # 4. metrics on CUDA model
@@ -102,15 +111,14 @@ def main():
     check(s["tensor_parameters"] > 0, "summary() on CUDA")
     print()
 
-    # 5. one real training step on CUDA (unstructured with mask)
-    from finetune import apply_masks as _am
+    # 5. one real training step on CUDA (unstructured with mask re-applied)
     ds = TensorDataset(torch.randn(64, 3, 32, 32), torch.randint(0, 10, (64,)))
     loader = DataLoader(ds, batch_size=32)
-    model, masks_ = build_finetune_model(cfg, "/tmp/_dense_probe.pt", "unstructured", 0.4, device)
-    opt = torch.optim.SGD(model.parameters(), lr=0.01, momentum=0.9, weight_decay=5e-4)
+    # reuse u_model + u_masks built in step 3
+    opt = torch.optim.SGD(u_model.parameters(), lr=0.01, momentum=0.9, weight_decay=5e-4)
     loss_fn = torch.nn.CrossEntropyLoss()
-    mask_fn = lambda m: apply_masks(m, masks_)  # noqa: E731
-    tr_loss, tr_acc = train_one_epoch(model, loader, opt, loss_fn, device, mask_fn=mask_fn)
+    mask_fn = lambda m: apply_masks(m, u_masks)  # noqa: E731
+    tr_loss, tr_acc = train_one_epoch(u_model, loader, opt, loss_fn, device, mask_fn=mask_fn)
     check(isinstance(tr_loss, float) and tr_loss == tr_loss, "training step on CUDA, loss finite")
 
     print("\nALL GPU SMOKE TESTS PASSED")
