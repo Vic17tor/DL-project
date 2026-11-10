@@ -4,7 +4,7 @@
 #SBATCH --cpus-per-task=32
 #SBATCH --mem=8G
 #SBATCH --time=04:00:00
-#SBATCH --array=0-47
+#SBATCH --array=0-44
 #SBATCH --output=logs/fu-%A_%a.out
 
 # CPU follow-up matrix: 48 runs that close every design gap found in
@@ -32,13 +32,20 @@
 #   29-33   fine-tune p80,   20 ep, lr 0.01  seed 3-7                          [more seeds]
 #   34-38   unstruct p80 ft, 20 ep, lr 0.01  seed 3-7                          [more seeds]
 #   39-41   fine-tune p60,   20 ep, lr 0.001 seed 1-3                          [more seeds]
-#   42-44   unstruct p80,    20 ep, lr 0.001 seed 0-2                          [NEW diagnostic]
-#   45-47   ft_ctl p20,     100 ep, lr 0.1   seed 0-2                          [finish partial]
+#   42-44   ft_ctl p20,     100 ep, lr 0.1   seed 0-2                          [finish partial]
+#
+# 45 runs. Dropped from the earlier draft: unstructured p80 at lr 0.001. No
+# design asymmetry depends on it, and unstructured p80 is degraded rather than
+# collapsed (0.577 >> chance 0.1), so an lr sweep has no decisive prediction
+# there.
 #
 # Every entry passes --resume, so a re-submit continues instead of restarting.
 #
-# Estimated cost: ~8.6 h of single-job CPU time; with 2 jobs/node it is ~4-5 h
+# Estimated cost: ~7 h of single-job CPU time; with 2 jobs/node it is ~3-4 h
 # of wall clock.
+#   scratch20 + ft100_lr01        ~5.2 h
+#   seed extensions (5+5+5+3)     ~1.4 h
+#   finish p20 ft_ctl (resume)    ~0.4 h   (only the missing 16-37 epochs each)
 #
 # Submit:   sbatch slurm/followup.slurm
 # Dry run:  DRY=1 bash slurm/followup.slurm
@@ -68,9 +75,7 @@ elif (( idx < 39 )); then
 elif (( idx < 42 )); then
     mode=p60lr001;   seed=$(( idx - 39 + 1 ));   ri=2
 elif (( idx < 45 )); then
-    mode=u80lr001;   seed=$(( idx - 42 ));       ri=3
-elif (( idx < 48 )); then
-    mode=ctl_p20;    seed=$(( idx - 45 ));       ri=0
+    mode=ctl_p20;    seed=$(( idx - 42 ));       ri=0
 else
     echo "index $idx out of range" >&2; exit 1
 fi
@@ -103,9 +108,6 @@ case $mode in
     p60lr001)
         set -- finetune.py --method structured --ratio 0.6 --mode finetune \
             --lr 0.001 --tag "structured_p60_ft_lr001" ;;
-    u80lr001)
-        set -- finetune.py --method unstructured --ratio 0.8 --mode finetune \
-            --lr 0.001 --tag "unstructured_p80_ft_lr001" ;;
     ctl_p20)
         set -- finetune.py --method structured --ratio 0.2 --mode finetune \
             --lr 0.1 --epochs 100 --tag "structured_p20_ft_ctl" ;;
