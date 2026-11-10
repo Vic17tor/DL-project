@@ -286,6 +286,46 @@ from-scratch 的 100-epoch history 裡，第 20 個 epoch 就是一個等預算�
 
 這比「+37pp」有內容，而且它是從現有數據讀出來的，不需要新實驗。
 
+## 4.6 seed 在兩條手臂裡控制的東西不同（必須寫進 limitation）
+
+| 手臂 | seed 改變了什麼 |
+|---|---|
+| Fine-tune | 資料順序 **＋ 父模型身份**（seed s 繼承 seed s 的 dense 權重 → 不同的 L1 排序 → 不同的保留濾波器集合） |
+| From scratch | 資料順序 **＋ 隨機初始化** |
+
+所以 fine-tune 的分支變異多了一個來源，而 scratch 沒有。這使兩者的變異**不能直接比較**（影響 §4.3 的「scratch 變異小」的解讀），也使崩潰的歸因多了一個候選解釋。
+
+### 關鍵：這個候選解釋被數據否掉
+
+| seed | 父模型準確率 | structured p60 剪完 | 微調後 |
+|---|---|---|---|
+| **0** | **0.9056（最高）** | **0.261（最高）** | **0.1002（崩潰）** |
+| 1 | 0.9034 | 0.2496 | 0.7986 |
+| 2 | 0.9054 | 0.1530（最差） | 0.6576 |
+
+**崩潰的 seed 起點反而是最好的**；起點最差的那個（0.153）活了下來。方向相反。
+
+注意論證的要點：不能只說「三個 baseline 都是 0.905，所以父模型等價」——
+準確率是純量摘要，不是父模型對剪枝的充分統計量。兩個同準確率的網路可以有完全不同的
+濾波器排序與損失地形。正確的做法是**直接比較起點品質**，而比較結果否定了這個解釋。
+
+### 殘留限制（寫進報告）
+
+- n=3 無法完全分離「父模型身份」與「訓練路徑雜訊」。
+- p60 +5 seed 的追加可以把這件事做成 n=8 的相關性檢定（崩潰是否與剪完後準確率相關）。
+
+### 報告用語
+
+> Seed variation in the fine-tuning arm changes two things at once: the data order and the
+> identity of the parent network from which filters are selected. We therefore checked whether
+> the observed collapse could be attributed to an inferior starting point. It could not: seed 0
+> had both the highest dense accuracy of the three (0.9056 vs 0.9034/0.9054) and the highest
+> post-prune accuracy at p=60 (0.261 vs 0.250/0.153), yet it was the only seed that collapsed.
+> A weaker parent or a weaker pruned initialization does not predict collapse here. We note the
+> residual limitation that three seeds cannot fully separate parent identity from training-path
+> noise; the from-scratch arm varies only the initialization and data order, so its variance
+> estimate does not carry this additional source.
+
 ---
 
 # 5. 整份報告
