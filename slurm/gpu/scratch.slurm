@@ -17,6 +17,11 @@ cd "$PROJECT_DIR"
 
 module load anaconda3
 source activate prune-gpu
+# Slurm exports CUDA_VISIBLE_DEVICES as the PHYSICAL GPU index, but the job
+# cgroup renumbers the allocated GPU to 0. torch then asks for an index that
+# does not exist and reports "No CUDA GPUs are available" (job 13661469).
+# Let the process enumerate whatever the cgroup exposes instead.
+unset CUDA_VISIBLE_DEVICES
 
 idx="${SLURM_ARRAY_TASK_ID:-0}"
 seed=$(( idx / 4 ))

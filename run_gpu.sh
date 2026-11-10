@@ -18,6 +18,11 @@ set -u   # note: intentionally NOT set -e, so one bad run doesn't kill the rest
 cd "$(dirname "$0")"
 
 source activate prune-gpu
+# Slurm exports CUDA_VISIBLE_DEVICES as the PHYSICAL GPU index, but the job
+# cgroup renumbers the allocated GPU to 0. torch then asks for an index that
+# does not exist and reports "No CUDA GPUs are available" (job 13661469).
+# Let the process enumerate whatever the cgroup exposes instead.
+unset CUDA_VISIBLE_DEVICES
 
 THREADS="${OMP_NUM_THREADS:-8}"
 echo "=== GPU pipeline start: $(date -Is) host=$(hostname) ==="

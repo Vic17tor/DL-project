@@ -119,11 +119,16 @@ test_gpu_full.py（硬閘門，失敗即 abort）
 
 ## 九、待解決的坑 / 注意事項
 
-1. **SSH host key 變了**（2026-11-07）：連線警告 `REMOTE HOST IDENTIFICATION HAS CHANGED`，需先確認管理員是否換 key，再 `ssh-keygen -R hpc2login.hpc.hkust-gz.edu.cn` 重連
-2. **torch 版本差異**：CPU 2.15 vs GPU 2.5.1，可能造成極小 accuracy 差異；GPU baseline 出來後看是否 ~0.905
-3. **GPU latency 的 CUDA events 分支**：未在真 GPU 驗證過，`test_gpu_full.py` 會測
-4. **報告口徑**：RQ4 是「20ep 微調 vs 100ep scratch 的實務方案比較」，不能說「繼承權重本質有害」（大綱限制）
-5. **dying ReLU 是加分發現**：要當主角寫，不是藏起來
+1. **🔴 `CUDA_VISIBLE_DEVICES` 與 cgroup 編號不一致**（2026-11-10，job 13661469 因此 23 秒失敗）：
+   Slurm 匯出的是**實體** GPU 編號（例：`CUDA_VISIBLE_DEVICES=7`、`=5`），但 job 的 cgroup 只把分配到的那張卡暴露成 **0**。
+   torch 於是去找「第 7 個」可見裝置，回報 `No CUDA GPUs are available` / `device_count=0`，而 `nvidia-smi` 一切正常。
+   **修法**：所有 GPU 腳本在 `source activate` 之後加 `unset CUDA_VISIBLE_DEVICES`（已套用到 `run_gpu.sh` 與 `slurm/gpu/*.slurm`）。
+   **診斷法**：`slurm/gpu/diag.slurm`——比較「CVD 照設定」與「CVD 未設」兩種情況下 `torch.cuda.device_count()`。
+2. **SSH host key 變了**（2026-11-07）：連線警告 `REMOTE HOST IDENTIFICATION HAS CHANGED`，需先確認管理員是否換 key，再 `ssh-keygen -R hpc2login.hpc.hkust-gz.edu.cn` 重連
+3. **torch 版本差異**：CPU 2.15 vs GPU 2.5.1，可能造成極小 accuracy 差異；GPU baseline 出來後看是否 ~0.905
+4. **GPU latency 的 CUDA events 分支**：未在真 GPU 驗證過，`test_gpu_full.py` 會測
+5. **報告口徑**：RQ4 是「20ep 微調 vs 100ep scratch 的實務方案比較」，不能說「繼承權重本質有害」（大綱限制）
+6. **dying ReLU 是加分發現**：要當主角寫，不是藏起來
 
 ## 十、重要檔案清單
 
