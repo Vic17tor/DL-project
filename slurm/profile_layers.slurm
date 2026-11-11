@@ -1,9 +1,9 @@
 #!/bin/bash
 #SBATCH --job-name=prof
-#SBATCH --partition=i64m512u
+#SBATCH --partition=a128m512u
 #SBATCH --cpus-per-task=32
 #SBATCH --mem=8G
-#SBATCH --time=00:40:00
+#SBATCH --time=00:20:00
 #SBATCH --exclusive
 #SBATCH --output=logs/prof-%j.out
 

@@ -1,10 +1,10 @@
 #!/bin/bash
 #SBATCH --job-name=fu
-#SBATCH --partition=i64m512u
+#SBATCH --partition=a128m512u
 #SBATCH --cpus-per-task=32
 #SBATCH --mem=8G
-#SBATCH --time=04:00:00
-#SBATCH --array=0-63
+#SBATCH --time=01:00:00
+#SBATCH --array=0-63%16
 #SBATCH --output=logs/fu-%A_%a.out
 
 # CPU follow-up matrix: 64 runs. Nothing here re-runs an existing (seed, tag)
