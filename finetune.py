@@ -49,8 +49,11 @@ def main():
                         help="dense checkpoint to prune from (finetune/scratch)")
     args = parser.parse_args()
 
-    if args.ratio not in (0.2, 0.4, 0.6, 0.8):
-        raise SystemExit("ratio must be one of 0.2/0.4/0.6/0.8")
+    # The original grid was 0.2/0.4/0.6/0.8. RQ2 needs structured runs at
+    # 0.10 and 0.55 so that each unstructured model has a nominal-computation
+    # partner within a few percent (see slurm/followup.slurm idx 64-69).
+    if not (0.05 <= args.ratio < 1.0):
+        raise SystemExit("ratio must be in [0.05, 1.0)")
 
     base = os.path.dirname(os.path.abspath(__file__))
     out_dir = os.path.join(base, "outputs")

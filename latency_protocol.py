@@ -43,7 +43,9 @@ from prune import prune_unstructured, structured_keep_indices, build_compact
 from train import get_device, set_threads
 from utils import load_checkpoint_state
 
-STRUCTURED_RATIOS = (0.2, 0.4, 0.6, 0.8, 0.1, 0.3, 0.5, 0.7, 0.9)
+# 0.10 and 0.55 exist so the RQ2 matched-nominal pairs have a latency number
+# at the exact ratio where the accuracy run is trained (see followup idx 64-69).
+STRUCTURED_RATIOS = (0.2, 0.4, 0.6, 0.8, 0.1, 0.3, 0.5, 0.55, 0.7, 0.9)
 UNSTRUCTURED_RATIOS = (0.2, 0.4, 0.6, 0.8)
 
 # (warmup, groups, repeats) sized so one model-round costs ~1.5 s at every

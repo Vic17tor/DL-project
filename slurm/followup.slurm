@@ -4,10 +4,10 @@
 #SBATCH --cpus-per-task=32
 #SBATCH --mem=8G
 #SBATCH --time=01:00:00
-#SBATCH --array=0-63%8
+#SBATCH --array=0-69%8
 #SBATCH --output=logs/fu-%A_%a.out
 
-# CPU follow-up matrix: 64 runs. Nothing here re-runs an existing (seed, tag)
+# CPU follow-up matrix: 70 runs. Nothing here re-runs an existing (seed, tag)
 # pair -- the same seed would reproduce the same number deterministically, so
 # every entry adds either a NEW SEED or a MISSING CELL.
 #
@@ -42,6 +42,8 @@
 #   45-56   fine-tune,       20 ep, lr 0.1    seed 0-2, ratio 0.2/0.4/0.6/0.8  [NEW cell]
 #   57-62   p60 parent x path cross                                            [NEW diagnostic]
 #      63   structured p60 seed 0 repeat at lr 0.01                            [determinism]
+#   64-66   fine-tune p10,   20 ep, lr 0.01   seed 0-2                          [RQ2 nominal match]
+#   67-69   fine-tune p55,   20 ep, lr 0.01   seed 0-2                          [RQ2 nominal match]
 #
 # Why those three cells get seeds 3-7 and the others do not: at n=3 the
 # comparison that carries each cell's claim is not significant there, and n=8
@@ -95,6 +97,10 @@ elif (( idx < 63 )); then
     pathseed=${paths[$k]}
 elif (( idx < 64 )); then
     mode=repro;      seed=0;                     ri=2
+elif (( idx < 67 )); then
+    mode=sp10;       seed=$(( idx - 64 ));       ri=0
+elif (( idx < 70 )); then
+    mode=sp55;       seed=$(( idx - 67 ));       ri=0
 else
     echo "index $idx out of range" >&2; exit 1
 fi
@@ -138,6 +144,17 @@ case $mode in
             --seed "$pathseed" \
             --base-ckpt "$PWD/checkpoints/best_baseline_seed${parent}.pt" \
             --tag "structured_p60_ft_par${parent}_path${pathseed}" ;;
+    sp10)
+        # RQ2 matched-nominal partner for unstructured p20 (133.5M vs 135.4M,
+        # 1.4% apart). Also the closest accuracy match to the unstructured
+        # plateau at ~0.902.
+        set -- finetune.py --method structured --ratio 0.10 --mode finetune \
+            --tag "structured_p10_finetune" ;;
+    sp55)
+        # RQ2 matched-nominal partner for unstructured p80 (33.4M vs 34.2M,
+        # 2.5% apart). Nothing in the 0.2/0.4/0.6/0.8 grid lands near it.
+        set -- finetune.py --method structured --ratio 0.55 --mode finetune \
+            --tag "structured_p55_finetune" ;;
     repro)
         # Determinism check. Repeats structured p60 seed 0 at lr 0.01 exactly.
         # If it reproduces 0.1002, the collapse is a fixed consequence of the
