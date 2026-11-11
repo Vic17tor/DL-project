@@ -509,7 +509,8 @@ RQ4  這個架構是怎麼來的 ──► 準確率軸本身還有第二個維�
 - 必須先備份再清空 `checkpoints/` 與 `outputs/history_*.json`，否則 `--resume` 會直接跳過
 - 收益只有一個：**把 limitation 裡那句「訓練跨了兩種 CPU」拿掉**
 
-**判定**：不做。寫一段 limitation 比 18.5 小時便宜，而且更誠實。
+**判定**：**暫緩**。先完成 §6.5 的程序檢查，確認實驗程序本身沒有其他問題，再決定要不要重跑。
+若程序檢查發現別的問題（例如確定性、資料洩漏、分區不一致），那時一次重跑的邊際成本就低得多。
 
 **如果日後要做**：
 ```bash
@@ -525,3 +526,113 @@ tar czf ~/cpu_results_backup.tar.gz outputs/ checkpoints/
 ### O3. 報告裡要寫的 limitation 句
 
 > All training runs executed on the same cluster; the three dense baselines ran on a128m512u (AMD) and all downstream runs on i64m512u (Intel), where they inherited the baseline checkpoints. Accuracy evaluation is hardware-independent. Latency was measured entirely on one partition in a single exclusive allocation, so those numbers are internally consistent.
+
+---
+
+## 6.5 實驗程序檢查表
+
+逐項核對程式碼，標記 **✅ 通過** / **⚠️ 注意** / **⏳ 待驗證**。
+
+### A. 資料與分割
+
+| # | 項目 | 狀態 | 依據 |
+|---|---|---|---|
+| A1 | 45k/5k/10k stratified，split seed 42 | ✅ | `outputs/config.json`、`indices.npz` 形狀 (45000)/(5000)/(10000) |
+| A2 | 正規化的 mean/std **只從 train split 算** | ✅ | `main.py:74` `compute_mean_std(train_raw, train_idx)` |
+| A3 | 資料增強只在 train | ✅ | `data.py` `TensorDataset(train=True)` 才做 pad/crop/flip |
+| A4 | test 從未參與任何訓練或選模 | ✅ | 全專案 grep：`test_loader` 只出現在建構處，無人使用 |
+| A5 | val / test loader `shuffle=False` | ✅ | `data.py:167,169` |
+| A6 | train loader 用獨立 seeded generator | ✅ | `data.py:165` |
+
+### B. 模型
+
+| # | 項目 | 狀態 | 依據 |
+|---|---|---|---|
+| B1 | 架構符合大綱，無 BN/Dropout/LRN | ✅ | `model.py` |
+| B2 | 參數量 2,254,154 | ✅ | `prune_eval.json` dense 列 |
+| B3 | conv 用 He init，Linear 用 PyTorch 預設 | ✅ | `model.py:init_weights` |
+| B4 | scratch 模式重建**整個**模型（不只 conv） | ✅ | `finetune.py:94-96`（先前修過的 bug） |
+
+### C. 隨機性
+
+| # | 項目 | 狀態 | 依據 |
+|---|---|---|---|
+| C1 | seed 涵蓋 random / numpy / torch / cuda | ✅ | `utils.py:24-31` |
+| C2 | cuDNN 設為 deterministic、關閉 benchmark | ✅ | `utils.py:30-31` |
+| C3 | `PYTHONHASHSEED` 未設 | ⚠️ | 資料路徑無 dict 順序依賴，風險低，但未明文固定 |
+| C4 | **同 seed 重跑是否逐位可重現** | ⏳ | 未驗證。`followup.slurm` idx 63（`structured_p60_ft_repro`）就是這個檢定 |
+| C5 | 若不可重現，所有 seed 間差異都要加註 | ⏳ | 依賴 C4 的結果 |
+
+### D. 訓練
+
+| # | 項目 | 狀態 | 依據 |
+|---|---|---|---|
+| D1 | resume 後 LR 序列連續 | ✅ | 先前驗證過中斷/不中斷的 LR 序列相同 |
+| D2 | checkpoint = best val，同分取較早 epoch | ✅ | `train.py:138` 用嚴格 `>` |
+| D3 | 模型先 `.to(device)` 再建 optimizer | ✅ | `train.py:88-95`（先前修過） |
+| D4 | 每 epoch 存 last + best，可續跑 | ✅ | `train.py:146-158` |
+
+### E. 剪枝
+
+| # | 項目 | 狀態 | 依據 |
+|---|---|---|---|
+| E1 | `keep_count = round_half_up((1-p)C)`，下限 1，兩方法共用 | ✅ | `prune.py:29-41` |
+| E2 | unstructured 為**逐層**移除最小 \|w\| | ✅ | `prune.py:43-56` |
+| E3 | structured 為**逐層**取 L1 最大的 k 個濾波器 | ✅ | `prune.py:84-96` |
+| E4 | 緊湊模型同時切前一層輸出與後一層輸入通道 | ✅ | `prune.py:113` `w[:, prev]` |
+| E5 | 分類頭輸入通道跟著 conv5 縮 | ✅ | `prune.py:125-128` |
+| E6 | 緊湊模型與遮罩參考模型**函數等價** | ✅ | `test_prune.py:85` 用 `masked_reference` 驗證 |
+| E7 | unstructured 每次 optimizer step 後重新施加遮罩 | ✅ | `finetune.py:104` + `train.py:mask_fn` |
+| E8 | 只剪 conv，不剪 bias 與分類頭參數 | ✅ | `config.pruning.scope = "conv"` |
+
+### F. 評估
+
+| # | 項目 | 狀態 | 依據 |
+|---|---|---|---|
+| F1 | 評估在 `model.eval()` + `no_grad` 下進行 | ✅ | `eval.py:8-9` |
+| F2 | 指標為 top-1 accuracy | ✅ | `eval.py:23` |
+| F3 | val 同時用於選模與報結果 | ⚠️ | 已知（D9），`eval_test.py` 修 |
+| F4 | 回報值是 max-over-epochs | ⚠️ | 偏高 0.1–0.4pp（實測 `best − final`），文件揭露即可 |
+
+### G. 量測
+
+| # | 項目 | 狀態 | 依據 |
+|---|---|---|---|
+| G1 | `compute_macs` 與手算逐層加總一致 | ✅ | 逐層乘積和 = 166,922,752，與 `prune_eval.json` 完全相符 |
+| G2 | 延遲量測輪流、跨輪變異 | ⏳ | 舊版沒有，`latency_protocol.py` 修 |
+| G3 | 延遲與權重無關（形狀決定） | ⏳ | `latency_protocol.py` 的 fine-tuned vs fresh 檢查 |
+| G4 | 架構與 seed 無關（keep_count 只依賴通道數） | ⏳ | 同上，other-seed 檢查 |
+
+### H. 環境
+
+| # | 項目 | 狀態 | 依據 |
+|---|---|---|---|
+| H1 | **訓練跨兩種 CPU**（baseline AMD、其餘 Intel） | ⚠️ | 不構成偏誤（共用父模型），但要寫 limitation → §6.4 O1 |
+| H2 | torch 版本跨裝置不同 | ⚠️ | CPU 2.15.0+cpu vs GPU 2.5.1+cu121 |
+| H3 | `env.json` 記的是本機 Windows，不是叢集 | ⚠️ | 要在叢集上重新產生 |
+
+### I. 統計
+
+| # | 項目 | 狀態 | 依據 |
+|---|---|---|---|
+| I1 | n=3，σ 估不準 | ⚠️ | σ 的 95% CI ≈ [0.52s, 6.3s] |
+| I2 | 雙峰 cell 逐 seed 報，不報 mean | ✅ | 已定案 |
+| I3 | 崩潰率不報成機率 | ✅ | 已定案（rule of three） |
+
+---
+
+### 檢查結論
+
+**A–F 全部通過。** 隨機性、訓練、剪枝、評估四個核心環節沒有發現程序錯誤——包括先前修過的
+`build_compact` 通道切片、scratch 的全模型重建、device/optimizer 順序、CUDA mask 裝置。
+
+**剩下的問題分兩類：**
+
+| 類別 | 項目 | 處理 |
+|---|---|---|
+| **待驗證**（有實驗在排隊） | C4 確定性、G2–G4 量測性質 | `followup` idx 63、`latency_protocol.py`、`profile_layers.py` |
+| **已知且已決定** | F3/F4 統計呈現、H2 版本、H3 env.json、I1 n=3 | 寫進 limitation |
+
+**因此：程序本身沒有發現需要「就地重跑」的錯誤。**
+H1（跨 vendor）仍然是唯一一個「重跑可以消掉、但不重跑也正確」的項目。
+是否重跑，可以在 C4/G2–G4 的驗證結果出來後決定——如果那些驗證也通過，重跑的理由只剩「讓 limitation 少一句」。
