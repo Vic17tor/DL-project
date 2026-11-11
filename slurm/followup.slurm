@@ -4,10 +4,10 @@
 #SBATCH --cpus-per-task=32
 #SBATCH --mem=8G
 #SBATCH --time=04:00:00
-#SBATCH --array=0-62
+#SBATCH --array=0-63
 #SBATCH --output=logs/fu-%A_%a.out
 
-# CPU follow-up matrix: 63 runs. Nothing here re-runs an existing (seed, tag)
+# CPU follow-up matrix: 64 runs. Nothing here re-runs an existing (seed, tag)
 # pair -- the same seed would reproduce the same number deterministically, so
 # every entry adds either a NEW SEED or a MISSING CELL.
 #
@@ -41,6 +41,7 @@
 #   42-44   ft_ctl p20,     100 ep, lr 0.1    seed 0-2                         [finish partial]
 #   45-56   fine-tune,       20 ep, lr 0.1    seed 0-2, ratio 0.2/0.4/0.6/0.8  [NEW cell]
 #   57-62   p60 parent x path cross                                            [NEW diagnostic]
+#      63   structured p60 seed 0 repeat at lr 0.01                            [determinism]
 #
 # Why those three cells get seeds 3-7 and the others do not: at n=3 the
 # comparison that carries each cell's claim is not significant there, and n=8
@@ -92,6 +93,8 @@ elif (( idx < 63 )); then
     paths=(1 2 0 2 0 1)
     parent=${pars[$k]}
     pathseed=${paths[$k]}
+elif (( idx < 64 )); then
+    mode=repro;      seed=0;                     ri=2
 else
     echo "index $idx out of range" >&2; exit 1
 fi
@@ -135,6 +138,15 @@ case $mode in
             --seed "$pathseed" \
             --base-ckpt "$PWD/checkpoints/best_baseline_seed${parent}.pt" \
             --tag "structured_p60_ft_par${parent}_path${pathseed}" ;;
+    repro)
+        # Determinism check. Repeats structured p60 seed 0 at lr 0.01 exactly.
+        # If it reproduces 0.1002, the collapse is a fixed consequence of the
+        # initial condition; if it does not, training is not bit-reproducible
+        # and every reported seed-to-seed difference needs that caveat.
+        # A fresh tag is required: --resume against the existing one would
+        # report "already completed".
+        set -- finetune.py --method structured --ratio 0.6 --mode finetune \
+            --tag "structured_p60_ft_repro" ;;
 esac
 
 # parpath builds its own --seed; everything else gets it appended here.
