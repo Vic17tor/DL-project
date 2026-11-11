@@ -1,6 +1,6 @@
 #!/bin/bash
 #SBATCH --job-name=latp
-#SBATCH --partition=a128m512u
+#SBATCH --partition=i64m512u
 #SBATCH --cpus-per-task=32
 #SBATCH --mem=8G
 #SBATCH --time=00:30:00
