@@ -487,3 +487,41 @@ RQ4  這個架構是怎麼來的 ──► 準確率軸本身還有第二個維�
 1. **torch 版本跨裝置**（2.15.0+cpu vs 2.5.1+cu121）：只能列 limitation，或統一版本重跑。
 2. **n=3 的變異數估計**：σ 的 95% CI 約為 [0.52s, 6.3s]，所以任何以觀測 s 為基礎的「精度已足夠」主張都不成立。
    正確做法是把 n=3 當作協議選擇、把它的代價寫進 limitation，而不是事後用觀測變異數辯護。
+
+## 6.4 可做但非必要的待辦（不做不影響正確性）
+
+### O1. 單一 vendor 重跑整條 CPU 線
+
+**現狀**：dense baseline ×3 在 `a128m512u`（AMD）訓練，其餘 48 個下游 run 與全部延遲量測在 `i64m512u`（Intel）。
+
+**這是不是問題**：**不是**。判斷依據三點：
+1. 所有下游 run **共用同一組** baseline checkpoint，不存在「AMD 組 vs Intel 組」的分組。
+2. 所有**比較**都在同一個 vendor 內進行。
+3. 準確率評估只是 forward pass，**與硬體無關**。
+
+所以混用 vendor 不構成偏誤，只是讓「父模型權重」剛好算在另一台機器上——等於一個等價的初始條件。
+
+**為什麼有人會誤以為是問題**：因為一般「混用硬體」的直覺是分組偏誤。但這裡硬體沒有對應到任何實驗條件，所以不構成混淆。
+
+**代價與收益**：
+- 重跑 = 113 個 run（3 baseline + 24 ft + 12 scratch + 12 ctl + 1 lr001 + 64 follow-up）
+- ~18.5 小時單核時，16 並行約 2–3 小時 wall
+- 必須先備份再清空 `checkpoints/` 與 `outputs/history_*.json`，否則 `--resume` 會直接跳過
+- 收益只有一個：**把 limitation 裡那句「訓練跨了兩種 CPU」拿掉**
+
+**判定**：不做。寫一段 limitation 比 18.5 小時便宜，而且更誠實。
+
+**如果日後要做**：
+```bash
+cd ~/DL-project
+tar czf ~/cpu_results_backup.tar.gz outputs/ checkpoints/
+# 清空後把所有 slurm 腳本的 partition 統一為 a128m512u（或全部 i64m512u）
+```
+
+### O2. 延遲量測的 vendor 一致性
+
+這一項**已經自動解決**：`latency_protocol.py`（與 `profile_layers.py`）在同一次 exclusive allocation 內重測全部模型，兩個腳本必須跑在**同一個分區**，否則 §3.6 的擬合與 §3.7 的截距不能互相對照。
+
+### O3. 報告裡要寫的 limitation 句
+
+> All training runs executed on the same cluster; the three dense baselines ran on a128m512u (AMD) and all downstream runs on i64m512u (Intel), where they inherited the baseline checkpoints. Accuracy evaluation is hardware-independent. Latency was measured entirely on one partition in a single exclusive allocation, so those numbers are internally consistent.
