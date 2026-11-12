@@ -18,9 +18,9 @@
 
 | 版本 | 狀態 |
 |---|---|
-| **CPU 版** | ✅ 完成，但**已重新審查**：見下方 §2.1 |
-| **CPU follow-up** | 🟡 63 個 run 已設計（`main` 分支的 `slurm/followup.slurm`），**尚未提交** |
-| **GPU 版** | 🟡 裝置 bug 已修，待送 `slurm/gpu/smoke.slurm` 驗證 |
+| **CPU 版** | ✅ **139 個 run 全部完成**（baseline ×8 + finetune ×45 + scratch/scratch20/control/ft100/ft20 各 ×12 + lr001 ×4 + parpath ×21 + repro ×1） |
+| **CPU latency** | 🔄 **重跑中**（threads=1 手動跑覆蓋了 threads=32 主結果；`--out` 已修；job 13886211/13886212 排到 11-14） |
+| **GPU 版** | 🔄 **pipeline 已提交排隊**（3 job / 49 task：baseline 13886101 → train 13886187 → post 13886188） |
 | **報告** | ❌ 尚未開始寫 |
 
 ### 2.1 2026-11-10 的審查結論（重要，優先於下文舊數字）
@@ -41,6 +41,18 @@
    （每層剪 p 的通道 ⇒ 約 (1−p)² 的參數與算術）。fig1 的 x 軸要改成實測壓縮量，不能用 ratio 標籤。
 3. **崩潰不是父模型的問題。** 崩潰的 seed 0 起點最好（父 0.9056、剪完 0.261）。
 4. **「batch-1 的 37.5% 不是算術」目前是 D 級**——affine 擬合的截距身份從未量測，不能當 headline。
+
+### 2.2 2026-11-13 的新結論（在 2.1 之上，11-10 之後的工作）
+
+1. **parpath 8×3 診斷**（RQ4 最可轉移的發現）：8 個父模型 → 3 unstable / 3 robust / 2 weak。
+   **剪完準確率不預測可微調性**（Spearman +0.262；parent 4 剪完 0.196 卻崩、parent 5 剪完 0.195 卻穩）。
+   shuffle divergence 偵測脆弱（divergence >0.6 全崩、<0.05 全穩）。這是唯一「讀者能搬走」的工具。
+2. **RQ4 定稿**：繼承權重在高稀疏度是「**被困住**」（能活的 lr 太低、能到的 lr 太高），
+   不是「有天花板」。ft100_lr01（100ep lr0.01）= 0.845 < scratch 0.890；ft20_lr1（20ep lr0.1）12/12 死。
+3. **threads=1 發現**：實現率隨 thread 數變——32 threads → 0.55–0.63，**1 thread → 0.89–1.07**。
+   固定開銷 ~0.3–0.5ms **不是 thread 同步**（1 thread 也有）。實現率是「算術是否主導」的函數。
+4. **layer_profile 失敗**（r²=0.025，負係數）→「37.5% 是 dispatch」**維持 D 級**，進 Discussion 或刪。
+5. **資料分割 md5 一致**：CPU/GPU 的 indices.npz、meta.json md5 相同，結果可比。
 
 ## 三、CPU 版完整結論（已鎖定，勿改）
 
@@ -107,35 +119,33 @@ gpu  = GPU 版（含 device 修正 + slurm/gpu/*.slurm + run_gpu.sh）
 - 本機 repo 在 `C:\Users\sengh\Documents\year 3\DL\project\model`
 - GPU 版在 HPC 上要 `cd ~/DL-project-gpu && git pull origin gpu` 更新
 
-## 七、GPU 版準備狀態
+## 七、GPU 版狀態（11-13）
 
-### 已完成
-- ✅ 獨立資料夾 `~/DL-project-gpu`（outputs 只剩 step-01 的 5 個檔案）
-- ✅ conda 環境 `prune-gpu` 驗證通過（A40 上 `cuda: True`，forward OK）
-- ✅ 資料 `cifar-10-batches-py` 已複製
-- ✅ split/normalization 與 CPU 版一致（indices.npz、meta.json 保留）
-- ✅ device 修正（3 個 bug）：
-  1. `finetune.py`：unstructured mask 移到 training device
-  2. `prune.apply_masks`：mask 移到 weight device
-  3. `metrics.compute_macs` + `eval_pruned.py`：dummy input / device 自適應
-- ✅ `run_gpu.sh` + `slurm/gpu/run_all.slurm`：一鍵跑完整流程
+### 已修好的 bug
+- 🔴 `CUDA_VISIBLE_DEVICES` 編號錯（Slurm 給實體編號、cgroup 只暴露 0）→ 所有 GPU 腳本 `unset CUDA_VISIBLE_DEVICES`
+- device 修正：`finetune.py` mask 移到 device、`prune.apply_masks` 自適應、`metrics` 自適應
 
-### 已提交排隊
-- job **13623745**（`dsaa2012_0`），4 小時，A800，前面約 82 個 Priority
-- 預計 **1-3 天**排到
-
-### GPU job 排到後（run_gpu.sh 自動做）
+### pipeline 結構（因 QOS 上限 50 個 task 而合併）
 ```
-test_gpu_full.py（硬閘門，失敗即 abort）
-→ baseline ×3 → finetune ×24 → scratch ×12 → latency → eval → analyze → plot
+slurm/gpu/submit_gpu.sh  = 3 個 job / 49 task：
+  baseline.slurm  array 0-7（8 task，每個先跑 smoke 再訓 baseline）
+  train.slurm     array 0-39（40 task，每個迴圈跑該組所有 seed）
+  post.slurm      1 task（latency → eval_test → eval_pruned → analyze → analyze_parpath）
 ```
+- `i64m1tga800u` 的 QOS `MaxSubmitJobsPerUser=50`，**算 array task 數**，所以不能一 run 一 task
+- 已提交：baseline 13886101 → train 13886187 → post 13886188（排隊中）
+
+### 重送過的修正（注意）
+- repro（train.slurm idx 39）去掉 `--resume`（確定性檢定要乾淨跑）
+- post.slurm 開頭重新生成 env.json（舊的記 CPU 環境）
+- latency_protocol.py 加 `--out`（threads 變體不覆蓋主結果）
 
 ## 八、下一步待辦（按優先級）
 
-1. **等 GPU 排到**（1-3 天），期間去寫報告
-2. **寫報告**（4 頁 NeurIPS）—— 這是 35 分大頭，最該現在做
-3. GPU 結果出來後：對比 CPU/GPU 的 speedup（device-dependent 是加分發現）
-4. 可選補充實驗：layer-wise activation 圖（解釋 dying ReLU，成本極低）
+1. **等 CPU latency 重跑**（job 13886211/13886212，11-14 排到）—— threads=32 主結果被覆蓋，必須重跑
+2. **等 GPU pipeline 結果**（baseline accuracy ~0.905？GPU 實現率曲線？）
+3. **寫報告**（4 頁 NeurIPS，35 分）—— 最該現在做，structure 見 REPORT_PLAN.md
+4. 影片 + slides（20 分）
 
 ## 九、待解決的坑 / 注意事項
 
