@@ -121,8 +121,10 @@ elif (( idx >= 31 && idx < 39 )); then
             --tag "structured_p60_ft_par${parent}_path${path}"
     done
 elif (( idx == 39 )); then
-    run finetune.py --seed 0 --method structured --ratio 0.6 --mode finetune \
-        --tag "structured_p60_ft_repro"
+    # determinism check must run CLEAN: no --resume, otherwise a
+    # timeout+resubmit would continue instead of re-run and break the check
+    python -u finetune.py --seed 0 --method structured --ratio 0.6 --mode finetune \
+        --tag "structured_p60_ft_repro" --threads "$OMP_NUM_THREADS"
 fi
 
 echo "idx=$idx finished=$(date -Is)"
