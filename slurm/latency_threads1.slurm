@@ -36,5 +36,7 @@ export OMP_PLACES=cores
 
 mkdir -p logs outputs
 echo "host=$(hostname) threads=1 exclusive=${SLURM_EXCLUSIVE:-no} started=$(date -Is)"
-python -u latency_protocol.py --threads 1
+# --out keeps the threads=1 result separate so it doesn't overwrite the
+# threads=32 primary result in latency_protocol.json
+python -u latency_protocol.py --threads 1 --out latency_protocol_threads1.json
 echo "finished=$(date -Is)"
