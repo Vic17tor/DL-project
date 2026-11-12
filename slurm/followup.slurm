@@ -4,7 +4,7 @@
 #SBATCH --cpus-per-task=32
 #SBATCH --mem=8G
 #SBATCH --time=01:00:00
-#SBATCH --array=0-69%8
+#SBATCH --array=0-84%8
 #SBATCH --output=logs/fu-%A_%a.out
 
 # CPU follow-up matrix: 70 runs. Nothing here re-runs an existing (seed, tag)
@@ -101,6 +101,14 @@ elif (( idx < 67 )); then
     mode=sp10;       seed=$(( idx - 64 ));       ri=0
 elif (( idx < 70 )); then
     mode=sp55;       seed=$(( idx - 67 ));       ri=0
+elif (( idx < 85 )); then
+    # RQ4 diagnostic extension: parents 3-7, each under data orders 0/1/2.
+    # Tests whether shuffle divergence detects fragility across 8 parents
+    # (3 already done in idx 57-62) rather than just 3.
+    mode=parpath;    ri=2
+    k=$(( idx - 70 ))
+    parent=$(( k / 3 + 3 ))
+    pathseed=$(( k % 3 ))
 else
     echo "index $idx out of range" >&2; exit 1
 fi
