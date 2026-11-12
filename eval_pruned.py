@@ -28,7 +28,10 @@ from prune import (prune_unstructured, structured_keep_indices, build_compact)
 from train import get_device
 from utils import load_checkpoint_state
 
-RATIOS = (0.2, 0.4, 0.6, 0.8)
+# 0.10 and 0.55 are the RQ2 matched-nominal partners for unstructured p20 and
+# p80 (followup idx 64-69). Without them here, prune_eval.json has no dense-MAC
+# entry for those two structured models and the matching cannot be reported.
+RATIOS = (0.1, 0.2, 0.4, 0.55, 0.6, 0.8)
 METHODS = ("unstructured", "structured")
 
 
