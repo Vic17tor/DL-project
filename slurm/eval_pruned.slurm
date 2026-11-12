@@ -30,5 +30,7 @@ export MKL_NUM_THREADS="$OMP_NUM_THREADS"
 
 mkdir -p logs outputs
 echo "host=$(hostname) started=$(date -Is)"
-python -u eval_pruned.py --threads "$OMP_NUM_THREADS"
+# --seeds 0..7 so post-prune accuracy exists for every parent; the RQ4
+# diagnostic (analyze_parpath.py) needs it for parents 3-7, not just 0-2.
+python -u eval_pruned.py --threads "$OMP_NUM_THREADS" --seeds 0 1 2 3 4 5 6 7
 echo "finished=$(date -Is)"
