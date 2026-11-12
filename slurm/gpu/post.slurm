@@ -1,16 +1,15 @@
 #!/bin/bash
-#SBATCH --job-name=evprune
+#SBATCH --job-name=post
 #SBATCH --partition=i64m1tga800u
 #SBATCH --gres=gpu:a800:1
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=16G
 #SBATCH --time=01:00:00
-#SBATCH --output=logs/evprune-%j.out
+#SBATCH --output=logs/post-%j.out
 
-# Post-prune / post-finetune evaluation: writes outputs/prune_eval.json (the
-# dense/nominal MACs every table uses). --seeds 0-7 so post-prune accuracy
-# exists for every parent (the RQ4 diagnostic needs parents 3-7). Chained after
-# training by submit_gpu.sh.
+# Post-processing, sequential in one task (to stay under the QOS task limit):
+#   latency -> eval_test -> eval_pruned -> analyze -> analyze_parpath
+# Runs after train.slurm completes (chained by submit_gpu.sh).
 
 set -euo pipefail
 PROJECT_DIR="${PROJECT_DIR:-$HOME/DL-project-gpu}"
@@ -25,5 +24,20 @@ export MKL_NUM_THREADS="$OMP_NUM_THREADS"
 
 mkdir -p logs outputs
 echo "host=$(hostname) started=$(date -Is)"
+
+echo "=== latency ==="
+python -u latency_protocol.py --threads "$OMP_NUM_THREADS"
+
+echo "=== eval_test ==="
+python -u eval_test.py --threads "$OMP_NUM_THREADS"
+
+echo "=== eval_pruned ==="
 python -u eval_pruned.py --threads "$OMP_NUM_THREADS" --seeds 0 1 2 3 4 5 6 7
+
+echo "=== analyze ==="
+python -u analyze.py
+
+echo "=== analyze_parpath ==="
+python -u analyze_parpath.py
+
 echo "finished=$(date -Is)"

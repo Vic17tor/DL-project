@@ -30,5 +30,9 @@ seed=$idx
 
 mkdir -p logs outputs checkpoints
 echo "host=$(hostname) seed=$seed gpu=$(nvidia-smi --query-gpu=name --format=csv,noheader | head -1) started=$(date -Is)"
+
+# smoke test as a hard gate before this seed's baseline training
+python -u test_gpu_full.py || { echo "!!! SMOKE FAILED, aborting seed=$seed"; exit 1; }
+
 python -u train_baseline.py --seed "$seed" --threads "$OMP_NUM_THREADS" --resume
 echo "finished=$(date -Is)"
