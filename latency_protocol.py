@@ -128,6 +128,8 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--threads", type=int, default=0)
     ap.add_argument("--batches", type=int, nargs="+", default=[1, 2, 4, 8, 16, 32, 64, 128])
+    ap.add_argument("--out", type=str, default="latency_protocol.json",
+                    help="output filename under outputs/ (so threads variants don't overwrite)")
     args = ap.parse_args()
 
     set_threads(args.threads)
@@ -215,7 +217,7 @@ def main():
         print(f"  other seed arch    : {m2_ms:.4f} vs {ref['median_ms']:.4f} ms "
               f"({100 * rel:.2f}% diff)")
 
-    out_path = os.path.join(base, "outputs", "latency_protocol.json")
+    out_path = os.path.join(base, "outputs", args.out)
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(out, f, indent=2)
     print(f"\nwritten -> {out_path}")
