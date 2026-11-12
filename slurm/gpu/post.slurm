@@ -25,6 +25,11 @@ export MKL_NUM_THREADS="$OMP_NUM_THREADS"
 mkdir -p logs outputs
 echo "host=$(hostname) started=$(date -Is)"
 
+# regenerate env.json ON the GPU node (the repo copy records the local/CPU
+# machine; this records A800 + torch 2.5.1+cu121 + cuda_available: true)
+python -c "from utils import get_system_info, dump_json; dump_json(get_system_info(), 'outputs/env.json')"
+cat outputs/env.json
+
 echo "=== latency ==="
 python -u latency_protocol.py --threads "$OMP_NUM_THREADS"
 
