@@ -2,10 +2,17 @@
 #SBATCH --job-name=post
 #SBATCH --partition=i64m1tga800u
 #SBATCH --gres=gpu:a800:1
+#SBATCH --exclusive
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=16G
 #SBATCH --time=01:00:00
 #SBATCH --output=logs/post-%j.out
+
+# --exclusive is REQUIRED for the latency step: batch-1 GPU latency is
+# dominated by CPU-side kernel-launch overhead (latency_protocol.py times with
+# perf_counter + cuda.synchronize, not pure CUDA events), so neighbour jobs on
+# the same node contending for CPU would bias the measurement. The whole node
+# is reserved (the other GPUs sit idle) so the timing is clean.
 
 # Post-processing, sequential in one task (to stay under the QOS task limit):
 #   latency -> eval_test -> eval_pruned -> analyze -> analyze_parpath
