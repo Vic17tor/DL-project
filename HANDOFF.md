@@ -19,7 +19,7 @@
 | 版本 | 狀態 |
 |---|---|
 | **CPU 版** | ✅ **139 個 run 全部完成**（baseline ×8 + finetune ×45 + scratch/scratch20/control/ft100/ft20 各 ×12 + lr001 ×4 + parpath ×21 + repro ×1） |
-| **CPU latency** | 🔄 **重跑中**（threads=1 手動跑覆蓋了 threads=32 主結果；`--out` 已修；job 13886211/13886212 排到 11-14） |
+| **CPU latency** | ✅ **完成**（threads=32 已恢復並驗證；threads=1 乾淨跑完：實現率 0.87–0.91） |
 | **GPU 版** | 🔄 **pipeline 已提交排隊**（3 job / 49 task：baseline 13886101 → train 13886187 → post 13886188） |
 | **報告** | ❌ 尚未開始寫 |
 
@@ -49,7 +49,8 @@
    shuffle divergence 偵測脆弱（divergence >0.6 全崩、<0.05 全穩）。這是唯一「讀者能搬走」的工具。
 2. **RQ4 定稿**：繼承權重在高稀疏度是「**被困住**」（能活的 lr 太低、能到的 lr 太高），
    不是「有天花板」。ft100_lr01（100ep lr0.01）= 0.845 < scratch 0.890；ft20_lr1（20ep lr0.1）12/12 死。
-3. **threads=1 發現**：實現率隨 thread 數變——32 threads → 0.55–0.63，**1 thread → 0.89–1.07**。
+3. **threads=1 發現**（已同硬體乾淨重現）：實現率隨 thread 數變——32 threads → 0.55–0.63，
+   **1 thread → 0.87–0.91**（乾淨重跑，取代 login node 的 0.89–1.07）。
    固定開銷 ~0.3–0.5ms **不是 thread 同步**（1 thread 也有）。實現率是「算術是否主導」的函數。
 4. **layer_profile 失敗**（r²=0.025，負係數）→「37.5% 是 dispatch」**維持 D 級**，進 Discussion 或刪。
 5. **資料分割 md5 一致**：CPU/GPU 的 indices.npz、meta.json md5 相同，結果可比。
@@ -142,10 +143,9 @@ slurm/gpu/submit_gpu.sh  = 3 個 job / 49 task：
 
 ## 八、下一步待辦（按優先級）
 
-1. **等 CPU latency 重跑**（job 13886211/13886212，11-14 排到）—— threads=32 主結果被覆蓋，必須重跑
-2. **等 GPU pipeline 結果**（baseline accuracy ~0.905？GPU 實現率曲線？）
-3. **寫報告**（4 頁 NeurIPS，35 分）—— 最該現在做，structure 見 REPORT_PLAN.md
-4. 影片 + slides（20 分）
+1. **等 GPU pipeline 結果**（baseline accuracy ~0.905？GPU 實現率曲線？）—— A800 partition 塞，baseline 預估 11-16 起跑（會再滑），3 stage 依賴鏈串著等
+2. **寫報告**（4 頁 NeurIPS，35 分）—— 最該現在做，structure 見 REPORT_PLAN.md
+3. 影片 + slides（20 分）
 
 ## 九、待解決的坑 / 注意事項
 
