@@ -3,7 +3,7 @@
 #SBATCH --partition=i64m512u
 #SBATCH --cpus-per-task=32
 #SBATCH --mem=8G
-#SBATCH --time=00:30:00
+#SBATCH --time=04:00:00
 #SBATCH --exclusive
 #SBATCH --output=logs/latp1-%j.out
 
