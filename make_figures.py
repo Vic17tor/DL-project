@@ -73,6 +73,15 @@ def fig1_accuracy(cpu_acc, gpu_acc):
                 fontsize=7, arrowprops=dict(arrowstyle="->", lw=0.5))
     ax.annotate("reversal", xy=(80, 0.793), xytext=(70, 0.55),
                 fontsize=7, arrowprops=dict(arrowstyle="->", lw=0.5))
+    # per-seed scatter at p60 (structured) so the bimodality is visible, not
+    # hidden behind a single median point
+    for src, acc, color, dx in (("CPU", cpu_acc, "tab:blue", -1.0),
+                                ("GPU", gpu_acc, "tab:red", 1.0)):
+        key = ("structured", 0.6)
+        if key in acc:
+            vals = acc[key]
+            ax.scatter([60 + dx] * len(vals), vals, color=color, s=7,
+                       alpha=0.55, zorder=4, edgecolors="none")
     ax.set_xlabel("pruning ratio (%)")
     ax.set_ylabel("test accuracy")
     ax.set_ylim(0.0, 1.0)
@@ -102,7 +111,8 @@ def fig2_speedup(cpu32, cpu1, gpu):
     ax.set_xlabel("batch size")
     ax.set_ylabel("speedup vs dense")
     ax.axhline(1.0, color="gray", lw=0.5, ls=":")
-    ax.legend(fontsize=5.5, frameon=False, ncol=2)
+    ax.legend(fontsize=5.5, frameon=False, ncol=2, loc="upper center",
+              bbox_to_anchor=(0.5, -0.16))
     ax.grid(alpha=0.3, lw=0.4)
     fig.tight_layout()
     fig.savefig(os.path.join(OUT, "fig2_speedup.pdf"))
