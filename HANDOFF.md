@@ -20,8 +20,8 @@
 |---|---|
 | **CPU 版** | ✅ **139 個 run 全部完成**（baseline ×8 + finetune ×45 + scratch/scratch20/control/ft100/ft20 各 ×12 + lr001 ×4 + parpath ×21 + repro ×1） |
 | **CPU latency** | ✅ **完成**（threads=32 已恢復並驗證；threads=1 乾淨跑完：實現率 0.87–0.91） |
-| **GPU 版** | 🔄 **pipeline 已提交排隊**（3 job / 49 task：baseline 13886101 → train 13886187 → post 13886188） |
-| **報告** | ❌ 尚未開始寫 |
+| **GPU 版** | ✅ **完成**（baseline/train/post 全跑完，結果已分析：GPU batch-1 structured 零加速、崩潰 seed s3/s6 vs CPU s0/s7） |
+| **報告** | ✅ **已寫完**（`report.tex`，經 3 輪外部 review；剩編譯檢查頁數 + 影片） |
 
 ### 2.1 2026-11-10 的審查結論（重要，優先於下文舊數字）
 
@@ -143,9 +143,10 @@ slurm/gpu/submit_gpu.sh  = 3 個 job / 49 task：
 
 ## 八、下一步待辦（按優先級）
 
-1. **等 GPU pipeline 結果**（baseline accuracy ~0.905？GPU 實現率曲線？）—— A800 partition 塞，baseline 預估 11-16 起跑（會再滑），3 stage 依賴鏈串著等
-2. **寫報告**（4 頁 NeurIPS，35 分）—— 最該現在做，structure 見 REPORT_PLAN.md
-3. 影片 + slides（20 分）
+1. **編譯 `report.tex` 檢查頁數**（≤4 頁）+ 圖/引用報錯——需要 `neurips_2026.sty` + `figures/*.pdf` 4 張
+2. **影片 + slides**（20 分，8–10 分鐘、15 張、同報告 framing）
+3. 最後通讀報告
+4. （可選）「Preprint.」浮水印（`\usepackage[preprint]` 選項）
 
 ## 九、待解決的坑 / 注意事項
 
