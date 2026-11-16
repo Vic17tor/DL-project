@@ -70,10 +70,7 @@ def fig1_accuracy(cpu_acc, gpu_acc):
                     ys.append(statistics.median(acc[key]))
             ax.plot(xs, ys, color=color, marker=marker, ms=3, lw=1.2,
                     label=method)
-        # p60 bimodality is annotated, not plotted: the median hides the 2/8
-        # collapse, so the per-seed detail lives in Fig.~4 (per-seed bars).
-        ax.annotate("2/8 collapse", xy=(60, 0.12), xytext=(45, 0.30),
-                    fontsize=7, arrowprops=dict(arrowstyle="->", lw=0.5))
+        # No collapse annotation here: Fig.~4 shows the per-seed collapse.
         ax.set_title(title, fontsize=8)
         ax.set_xlabel("pruning ratio (%)", fontsize=7)
         ax.set_xticks([20, 40, 60, 80])
