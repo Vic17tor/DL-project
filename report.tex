@@ -147,7 +147,7 @@ Equal-ratio labels compare different compression, so we match either accuracy (w
 
 \textbf{Unstructured pruning never accelerates.} On both CPU and GPU and at every batch size, unstructured models run at $\approx 1.0\times$ the dense latency: the dense backend still multiplies the zeroed weights, so nominal sparsity removes no arithmetic.
 
-\textbf{Structured speedup is conditional.} On the CPU at batch-1, structured pruning yields real speedup ($1.30\times$ at p20 to $2.55\times$ at p80); with a single thread the speedup grows ($3.70\times$ at p60), and at batch 128 it reaches $9.71\times$ at p80. On the GPU the same pruned models do \emph{not} accelerate at small batch ($0.87$--$1.04\times$ at batch-1, several ratios slightly \emph{slower} than dense) and only begin to pay off at batch 64 ($1.31\times$) and 128 ($2.27\times$). The reason is a fixed per-call overhead: $\approx 0.3$--$0.5$\,ms of dispatch on the CPU and $\approx 0.37$\,ms of kernel launch on the GPU, against which batch-1 arithmetic is small --- especially on the GPU, where it is nearly negligible. Realization therefore spans $\approx 0$ (GPU batch-1), $0.55$--$0.63$ (CPU batch-1, 32 threads), $0.87$--$0.91$ (CPU batch-1, 1 thread), and approaches $1$ only at large batch. The single quantity governing all of this is the \emph{overhead-to-compute ratio}.
+\textbf{Structured speedup is conditional.} On the CPU at batch-1, structured pruning yields real speedup ($1.30\times$ at p20 to $2.55\times$ at p80); with a single thread the speedup grows ($3.70\times$ at p60), and at batch 128 it reaches $9.71\times$ at p80, the speedup increasing overall with batch size though not strictly monotonically. On the GPU the same pruned models do \emph{not} accelerate at small batch ($0.87$--$1.04\times$ at batch-1, several ratios slightly \emph{slower} than dense) and only begin to pay off at batch 64 ($1.31\times$) and 128 ($2.27\times$). The reason is a fixed per-call overhead: $\approx 0.3$--$0.5$\,ms of dispatch on the CPU and $\approx 0.37$\,ms of kernel launch on the GPU, against which batch-1 arithmetic is small --- especially on the GPU, where it is nearly negligible. Realization therefore spans $\approx 0$ (GPU batch-1), $0.55$--$0.63$ (CPU batch-1, 32 threads), $0.87$--$0.91$ (CPU batch-1, 1 thread), and approaches $1$ only at large batch. The single quantity governing all of this is the \emph{overhead-to-compute ratio}.
 
 \textbf{A deployment consequence.} At batch-1, a \emph{pruned} model is faster on the CPU than on the GPU: structured p80 runs in $0.309$\,ms on the CPU versus $0.399$\,ms on the GPU, because pruning removes the CPU's arithmetic but not the GPU's launch overhead. We return to this in the Discussion.
 
@@ -177,10 +177,10 @@ Equal-ratio labels compare different compression, so we match either accuracy (w
     \toprule
     ratio & $R_{\mathrm{MAC}}$ & CPU $S$ & CPU $\eta$ & GPU $S$ & GPU $\eta$ \\
     \midrule
-    p20 & 0.36 & 1.30 & 0.64 & 0.87 & $-0.42$ \\
-    p40 & 0.64 & 1.55 & 0.55 & 0.88 & $-0.21$ \\
-    p60 & 0.84 & 2.04 & 0.61 & 0.99 & $0.01$ \\
-    p80 & 0.96 & 2.55 & 0.63 & 0.94 & $-0.07$ \\
+    p20 & 0.358 & 1.30 & 0.65 & 0.87 & $-0.40$ \\
+    p40 & 0.638 & 1.55 & 0.56 & 0.88 & $-0.22$ \\
+    p60 & 0.837 & 2.04 & 0.61 & 0.99 & $-0.01$ \\
+    p80 & 0.958 & 2.55 & 0.63 & 0.94 & $-0.07$ \\
     \bottomrule
   \end{tabular}
 \end{table}
