@@ -47,11 +47,11 @@ def finetune_test_acc(test_rows):
     return out
 
 
-def latency_speedup(lat_rows):
-    """{model: {batch: speedup}} from latency_protocol.json rows."""
+def latency_by_model(lat_rows):
+    """{model: {batch: row}} from latency_protocol.json rows (row has median_ms, speedup)."""
     out = {}
     for r in lat_rows:
-        out.setdefault(r["model"], {})[r["batch"]] = r["speedup"]
+        out.setdefault(r["model"], {})[r["batch"]] = r
     return out
 
 
@@ -91,7 +91,7 @@ def fig2_speedup(cpu32, cpu1, gpu):
         for src, lat, ls in (("CPU-32t", cpu32, "-"),
                              ("CPU-1t", cpu1, ":"),
                              ("GPU", gpu, "--")):
-            ys = [lat[model].get(b, np.nan) for b in batches]
+            ys = [lat[model].get(b, {}).get("speedup", np.nan) for b in batches]
             ax.plot(batches, ys, color=color, ls=ls, marker=".", ms=4,
                     label=f"{model} ({src})")
     ax.plot(batches, [1.0] * len(batches), color="tab:red", lw=1,
@@ -197,9 +197,9 @@ def main():
     gpu_rows = load_json(os.path.join(args.data, "gpu_test.json"))["rows"]
     cpu_acc = finetune_test_acc(cpu_rows)
     gpu_acc = finetune_test_acc(gpu_rows)
-    cpu32 = latency_speedup(load_json(os.path.join(args.data, "cpu_lat32.json"))["rows"])
-    cpu1 = latency_speedup(load_json(os.path.join(args.data, "cpu_lat1.json"))["rows"])
-    gpu = latency_speedup(load_json(os.path.join(args.data, "gpu_lat.json"))["rows"])
+    cpu32 = latency_by_model(load_json(os.path.join(args.data, "cpu_lat32.json"))["rows"])
+    cpu1 = latency_by_model(load_json(os.path.join(args.data, "cpu_lat1.json"))["rows"])
+    gpu = latency_by_model(load_json(os.path.join(args.data, "gpu_lat.json"))["rows"])
 
     fig1_accuracy(cpu_acc, gpu_acc)
     fig2_speedup(cpu32, cpu1, gpu)
