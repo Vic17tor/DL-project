@@ -123,7 +123,7 @@ The dense baseline reaches $0.898$ test accuracy (mean over 8 seeds; validation 
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\linewidth]{figures/fig1_accuracy.pdf}
+  \includegraphics[width=0.6\linewidth]{figures/fig1_accuracy.pdf}
   \caption{Test accuracy vs pruning ratio, unstructured vs structured, after fine-tuning. Lines are all-seed medians; structured p60 is bimodal (2/8 collapse to chance; per-seed detail in Figure~\ref{fig:rq4collapse}). At p80 the accuracy order reverses.}
   \label{fig:rq1}
 \end{figure}
@@ -140,7 +140,7 @@ Equal-ratio labels compare different compression, so we match either accuracy (w
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\linewidth]{figures/fig2_speedup.pdf}
+  \includegraphics[width=0.6\linewidth]{figures/fig2_speedup.pdf}
   \caption{Measured speedup (vs dense) across hardware, batch size, and thread count. CPU speedup grows with batch; GPU stays near $1\times$ until batch 64; unstructured stays flat. Realization values are reported in Table~\ref{tab:realization}.}
   \label{fig:rq3}
 \end{figure}
@@ -190,7 +190,7 @@ Equal-ratio labels compare different compression, so we match either accuracy (w
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\linewidth]{figures/fig3_lr.pdf}
+  \includegraphics[width=0.6\linewidth]{figures/fig3_lr.pdf}
   \caption{CPU fine-tuning of structured p60 at three learning rates: lr 0.001 survives (median 0.86), lr 0.01 is bimodal (all 8 seeds shown; dying ReLU), lr 0.1 dies (0.10). Scratch (0.883, dashed) exceeds fine-tuning; the same pattern reproduces on the GPU.}
   \label{fig:rq4}
 \end{figure}
@@ -203,7 +203,7 @@ Equal-ratio labels compare different compression, so we match either accuracy (w
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\linewidth]{figures/fig4_collapse.pdf}
+  \includegraphics[width=0.6\linewidth]{figures/fig4_collapse.pdf}
   \caption{Per-seed test accuracy of structured p60 fine-tuning: CPU (collapsed seeds 0, 7) vs GPU (collapsed seeds 3, 6). Collapse is defined as test accuracy below the $0.15$ threshold (dashed line; chance on CIFAR-10 is $0.10$). Both platforms collapse 2/8 seeds --- the same rate, a different identity.}
   \label{fig:rq4collapse}
 \end{figure}
