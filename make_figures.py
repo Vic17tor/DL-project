@@ -56,46 +56,44 @@ def latency_by_model(lat_rows):
 
 
 def fig1_accuracy(cpu_acc, gpu_acc):
-    fig, ax = plt.subplots(figsize=(3.2, 2.2))
-    for method, color, marker in (("structured", "tab:blue", "o"),
-                                  ("unstructured", "tab:red", "s")):
-        for src, acc, ls in (("CPU", cpu_acc, "-"), ("GPU", gpu_acc, "--")):
+    # Two panels (CPU | GPU); colour codes the pruning method, so the p60
+    # scatter (structured, blue) is never confused with the red unstructured line.
+    fig, axes = plt.subplots(1, 2, figsize=(6.2, 2.6), sharey=True)
+    for ax, (title, acc) in zip(axes, (("CPU", cpu_acc), ("GPU", gpu_acc))):
+        for method, color, marker in (("structured", "tab:blue", "o"),
+                                      ("unstructured", "tab:red", "s")):
             xs, ys = [], []
             for pct in (10, 20, 40, 55, 60, 80):
                 key = (method, pct / 100)
                 if key in acc:
                     xs.append(pct)
                     ys.append(statistics.median(acc[key]))
-            ax.plot(xs, ys, color=color, ls=ls, marker=marker, ms=3,
-                    label=f"{method} ({src})")
-    # p60 bimodal annotation: structured CPU, 2/8 collapse at chance
-    ax.annotate("2/8 collapse", xy=(60, 0.10), xytext=(40, 0.28),
-                fontsize=7, arrowprops=dict(arrowstyle="->", lw=0.5))
-    ax.annotate("reversal", xy=(80, 0.793), xytext=(70, 0.55),
-                fontsize=7, arrowprops=dict(arrowstyle="->", lw=0.5))
-    # per-seed scatter at p60 (structured) so the bimodality is visible, not
-    # hidden behind a single median point; horizontal jitter separates the two
-    # collapsed seeds that sit at the same chance-level accuracy
-    for src, acc, color, dx in (("CPU", cpu_acc, "tab:blue", -1.5),
-                                ("GPU", gpu_acc, "tab:red", 1.5)):
+            ax.plot(xs, ys, color=color, marker=marker, ms=3, lw=1.2,
+                    label=method)
+        # per-seed scatter at p60 (structured only): the bimodality (2/8 collapse
+        # at chance) is visible rather than hidden behind a single median point;
+        # horizontal jitter separates the two collapsed seeds at the same accuracy
         key = ("structured", 0.6)
         if key in acc:
             vals = acc[key]
-            jj = np.linspace(-0.45, 0.45, len(vals))
-            ax.scatter([60 + dx + j for j in jj], vals, color=color, s=7,
-                       alpha=0.55, zorder=4, edgecolors="none")
-    ax.set_xlabel("pruning ratio (%)")
-    ax.set_ylabel("test accuracy")
-    ax.set_ylim(0.0, 1.0)
-    ax.legend(fontsize=6, frameon=False)
-    ax.grid(alpha=0.3, lw=0.4)
+            jj = np.linspace(-1.2, 1.2, len(vals))
+            ax.scatter([60 + j for j in jj], vals, color="tab:blue",
+                       s=8, alpha=0.55, zorder=4, edgecolors="none")
+        ax.set_title(title, fontsize=8)
+        ax.set_xlabel("pruning ratio (%)", fontsize=7)
+        ax.set_xticks([20, 40, 60, 80])
+        ax.tick_params(labelsize=6)
+        ax.grid(alpha=0.3, lw=0.4)
+        ax.set_ylim(0.0, 1.0)
+        ax.legend(fontsize=6, frameon=False, loc="lower right")
+    axes[0].set_ylabel("test accuracy", fontsize=7)
     fig.tight_layout()
     fig.savefig(os.path.join(OUT, "fig1_accuracy.pdf"))
     plt.close(fig)
 
 
 def fig2_speedup(cpu32, cpu1, gpu):
-    fig, ax = plt.subplots(figsize=(3.2, 2.2))
+    fig, ax = plt.subplots(figsize=(3.4, 3.0))
     batches = [1, 2, 4, 8, 16, 32, 64, 128]
     for model, color in (("structured_p60", "tab:blue"),
                          ("structured_p80", "tab:green")):
@@ -110,14 +108,14 @@ def fig2_speedup(cpu32, cpu1, gpu):
     ax.set_xscale("log", base=2)
     ax.set_xticks(batches)
     ax.set_xticklabels([str(b) for b in batches], fontsize=6)
-    ax.set_xlabel("batch size", labelpad=8)
+    ax.set_xlabel("batch size", labelpad=10)
     ax.set_ylabel("speedup vs dense")
     ax.axhline(1.0, color="gray", lw=0.5, ls=":")
     ax.grid(alpha=0.3, lw=0.4)
     ax.legend(fontsize=5.5, frameon=False, ncol=2, loc="upper center",
-              bbox_to_anchor=(0.5, -0.14))
-    fig.tight_layout(rect=[0, 0.20, 1, 1])
-    fig.savefig(os.path.join(OUT, "fig2_speedup.pdf"))
+              bbox_to_anchor=(0.5, -0.20))
+    fig.subplots_adjust(left=0.16, bottom=0.30)
+    fig.savefig(os.path.join(OUT, "fig2_speedup.pdf"), bbox_inches="tight")
     plt.close(fig)
 
 
