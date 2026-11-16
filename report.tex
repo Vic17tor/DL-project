@@ -109,7 +109,7 @@ scratch-vs-fine-tune) to the efficiency findings through a single regime variabl
 
 \textbf{Metrics.} We report \emph{dense MACs} (computed from the actual tensor shapes; unstructured pruning leaves them unchanged) and \emph{nominal MACs} (counting only non-zero connections). \emph{Realization} is defined as measured latency reduction divided by dense-MAC reduction. Accuracy is top-1 on the held-out test set.
 
-\textbf{Latency protocol.} Experiments run on an Intel Xeon Platinum 8358P CPU and an NVIDIA A800 GPU; the CPU uses PyTorch 2.15 (CPU build), the GPU PyTorch 2.5.1 (CUDA 12.1). Batch-1 forward latency is measured on dedicated (exclusive) nodes: 100 warm-up forwards, then 200 forwards repeated in 10 groups, reporting the median, with models interleaved to control slow drift. CPU runs pin the thread count (32 and 1); GPU runs time a synchronized forward with wall-clock, which includes kernel-launch overhead. We additionally sweep batch size $\{1,2,4,8,16,32,64,128\}$ to move along the overhead-to-compute axis.
+\textbf{Latency protocol.} Experiments run on an Intel Xeon Platinum 8358P CPU and an NVIDIA A800 GPU; the CPU uses PyTorch 2.15 (CPU build), the GPU PyTorch 2.5.1 (CUDA 12.1, cuDNN 9.1.0). Batch-1 forward latency is measured on dedicated (exclusive) nodes: 100 warm-up forwards, then 200 forwards repeated in 10 groups, reporting the median, with models interleaved to control slow drift. CPU runs pin the thread count (32 and 1); GPU runs time a synchronized forward with wall-clock, which includes kernel-launch overhead. We additionally sweep batch size $\{1,2,4,8,16,32,64,128\}$ to move along the overhead-to-compute axis.
 
 \section{Experiments}
 \label{sec:exp}
