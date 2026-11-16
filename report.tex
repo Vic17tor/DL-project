@@ -128,7 +128,7 @@ The dense baseline reaches $0.898$ test accuracy (mean over 8 seeds; validation 
   \label{fig:rq1}
 \end{figure}
 
-At low-to-mid sparsity the two methods are close (p20: structured $0.898$, unstructured $0.899$), and unstructured is the more robust of the two. The picture changes sharply at high sparsity. \textbf{At p60, structured fine-tuning is bimodal}: across 8 seeds, 2 collapse to chance ($\approx 0.10$) while the other 6 reach $0.65$--$0.84$; reporting the mean ($\approx 0.52$) or even the all-seed median ($0.73$) would hide the collapse, so we report the count (2/8 collapse to chance) and the survivor spread ($0.65$--$0.84$); the per-seed collapse is shown in Figure~\ref{fig:rq4collapse}. \textbf{At p80 the accuracy advantage reverses}: structured reaches $0.793$ and is \emph{consistent} (spread $0.73$--$0.82$), while unstructured drops to $0.759$ and is \emph{erratic} (spread $0.58$--$0.88$, a $30$pp range). The hypothesis that unstructured better preserves accuracy at high sparsity therefore fails twice over at p80 --- on the mean and on the variance.
+At low sparsity the two methods are close (p20: structured $0.898$, unstructured $0.899$), and unstructured is the more robust of the two. At mid-to-high sparsity, structured fine-tuning enters a fragile region whose \emph{onset is hardware-dependent}: on the CPU it stays stable at p40 ($0.889$) and collapses only at p60; on the GPU it already degrades at p40 (median $0.71$, 2/3 seeds below $0.72$) before collapsing at p60. \textbf{At p60, structured fine-tuning is bimodal}: across 8 seeds, 2 collapse to chance ($\approx 0.10$) while the other 6 reach $0.65$--$0.84$; reporting the mean ($\approx 0.52$) or even the all-seed median ($0.73$) would hide the collapse, so we report the count (2/8 collapse to chance) and the survivor spread ($0.65$--$0.84$); the per-seed collapse is shown in Figure~\ref{fig:rq4collapse}. \textbf{At p80 the accuracy advantage reverses}: on the CPU, structured reaches $0.793$ and is \emph{consistent} (spread $0.73$--$0.82$) while unstructured drops to $0.759$ and is \emph{erratic} (spread $0.58$--$0.88$); on the GPU the same holds, with structured at $0.799$ versus unstructured at $0.72$. The hypothesis that unstructured better preserves accuracy at high sparsity therefore fails twice over at p80 --- on the mean and on the variance --- on both platforms.
 
 \subsection{RQ2: Matched trade-offs}
 \label{sec:rq2}
@@ -204,14 +204,14 @@ Equal-ratio labels compare different compression, so we match either accuracy (w
 \begin{figure}[t]
   \centering
   \includegraphics[width=\linewidth]{figures/fig4_collapse.pdf}
-  \caption{Per-seed test accuracy of structured p60 fine-tuning: CPU (collapsed seeds 0, 7) vs GPU (collapsed seeds 3, 6). The dashed line is the collapse threshold ($0.15$; chance on CIFAR-10 is $0.10$). Both platforms collapse 2/8 seeds --- the same rate, a different identity.}
+  \caption{Per-seed test accuracy of structured p60 fine-tuning: CPU (collapsed seeds 0, 7) vs GPU (collapsed seeds 3, 6). Collapse is defined as test accuracy below the $0.15$ threshold (dashed line; chance on CIFAR-10 is $0.10$). Both platforms collapse 2/8 seeds --- the same rate, a different identity.}
   \label{fig:rq4collapse}
 \end{figure}
 
 \section{Discussion}
 \label{sec:discussion}
 
-\textbf{At high compression the method choice is unambiguous.} Taken together, RQ1 and RQ3 show structured pruning dominates on both axes at p80: it is simultaneously more accurate, more consistent, and (on compute-bound workloads) faster than unstructured pruning. The trade-off between speedup and robustness exists only in the middle (p60), where the method that accelerates is also the one that can collapse.
+\textbf{At high compression the method choice is unambiguous.} Taken together, RQ1 and RQ3 show structured pruning dominates on both axes at p80: it is simultaneously more accurate, more consistent, and (on compute-bound workloads) faster than unstructured pruning. The trade-off between speedup and robustness exists only in the middle (p40--p60, with the onset hardware-dependent: CPU collapses at p60, GPU degrades from p40), where the method that accelerates is also the one that can collapse.
 
 \textbf{Hardware choice is not obvious either.} Because realization is governed by the overhead-to-compute ratio, deployment hardware should be chosen by that regime, not by the assumption that GPUs are always faster. At batch-1, the pruned model is faster on CPU ($0.309$\,ms) than GPU ($0.399$\,ms); at batch 128 the GPU's compute advantage returns. This is a single model on a single machine pair, so we offer it as a hypothesis rather than a law.
 
