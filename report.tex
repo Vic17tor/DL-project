@@ -262,4 +262,15 @@ Z.~Liao, V.~Qu\'etu, V.-T.~Nguyen, and E.~Tartaglione.
 
 \end{thebibliography}
 
+\appendix
+
+\section{Reproducibility and Extended Details}
+\label{sec:appendix}
+
+\textbf{Code and data.} Code and all result files (accuracy, latency, MACs) are available at \url{https://github.com/Vic17tor/DL-project} --- branch \texttt{main} holds the CPU runs, branch \texttt{gpu} the GPU runs. The fixed hyperparameters are in \texttt{config.py}; the README lists the full reproduction steps.
+
+\textbf{Parent $\times$ path diagnostic.} To localize the source of the p60 collapse, we crossed 8 parent dense baselines with 3 fine-tuning data orders (24 runs minus 3 diagonal duplicates). Three parents were \emph{robust} (never collapse), three \emph{unstable} (collapse on some paths), and two \emph{weak}. Post-prune accuracy does not predict the fine-tune outcome (Spearman $\rho = +0.26$); a shuffle-divergence heuristic separates the cases (divergence $>0.6$ always collapses, $<0.05$ always survives).
+
+\textbf{Full batch-size sweep.} Batch-1 speedups are in Table~\ref{tab:latency}; the full sweep ($\{1,2,4,8,16,32,64,128\}$) for structured p60/p80 is: on the CPU (32 threads) p80 reaches $2.55\times$ (batch 1), $8.07\times$ (batch 64), and $9.71\times$ (batch 128); on the GPU p80 reaches $0.94\times$ (batch 1), $1.31\times$ (batch 64), and $2.27\times$ (batch 128). The complete per-cell table is in \texttt{outputs/analysis\_v2.csv}.
+
 \end{document}
