@@ -135,6 +135,35 @@ def fig3_lr():
     plt.close(fig)
 
 
+def fig4_collapse(cpu_rows, gpu_rows):
+    """Per-seed test accuracy of structured p60 fine-tune: CPU vs GPU."""
+    def seeds_for(rows):
+        return {r["seed"]: r["test_acc"] for r in rows
+                if r["tag"] == "structured_p60_finetune"}
+    cpu = seeds_for(cpu_rows)
+    gpu = seeds_for(gpu_rows)
+    seeds = sorted(set(cpu) | set(gpu))
+    x = np.arange(len(seeds))
+    w = 0.38
+    fig, ax = plt.subplots(figsize=(3.2, 2.0))
+    ax.bar(x - w / 2, [cpu.get(s, 0.0) for s in seeds], w, label="CPU",
+           color="tab:blue", alpha=0.8)
+    ax.bar(x + w / 2, [gpu.get(s, 0.0) for s in seeds], w, label="GPU",
+           color="tab:red", alpha=0.8)
+    ax.axhline(0.15, color="gray", ls=":", lw=0.8)
+    ax.text(0.02, 0.18, "collapse", fontsize=6, transform=ax.transAxes)
+    ax.set_xticks(x)
+    ax.set_xticklabels([str(s) for s in seeds], fontsize=6)
+    ax.set_xlabel("seed")
+    ax.set_ylabel("test accuracy")
+    ax.set_ylim(0.0, 1.0)
+    ax.legend(fontsize=7, frameon=False)
+    ax.grid(axis="y", alpha=0.3, lw=0.4)
+    fig.tight_layout()
+    fig.savefig(os.path.join(OUT, "fig4_collapse.pdf"))
+    plt.close(fig)
+
+
 def table1_latency(cpu32, gpu):
     rows = ["dense", "structured_p20", "structured_p40", "structured_p60",
             "structured_p80", "unstructured_p80"]
@@ -164,8 +193,10 @@ def main():
     ap.add_argument("--data", default=os.path.join(BASE, "figures_data"))
     args = ap.parse_args()
 
-    cpu_acc = finetune_test_acc(load_json(os.path.join(args.data, "cpu_test.json"))["rows"])
-    gpu_acc = finetune_test_acc(load_json(os.path.join(args.data, "gpu_test.json"))["rows"])
+    cpu_rows = load_json(os.path.join(args.data, "cpu_test.json"))["rows"]
+    gpu_rows = load_json(os.path.join(args.data, "gpu_test.json"))["rows"]
+    cpu_acc = finetune_test_acc(cpu_rows)
+    gpu_acc = finetune_test_acc(gpu_rows)
     cpu32 = latency_speedup(load_json(os.path.join(args.data, "cpu_lat32.json"))["rows"])
     cpu1 = latency_speedup(load_json(os.path.join(args.data, "cpu_lat1.json"))["rows"])
     gpu = latency_speedup(load_json(os.path.join(args.data, "gpu_lat.json"))["rows"])
@@ -173,6 +204,7 @@ def main():
     fig1_accuracy(cpu_acc, gpu_acc)
     fig2_speedup(cpu32, cpu1, gpu)
     fig3_lr()
+    fig4_collapse(cpu_rows, gpu_rows)
     table1_latency(cpu32, gpu)
     print("wrote figures ->", OUT)
 
