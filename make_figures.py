@@ -56,29 +56,26 @@ def latency_by_model(lat_rows):
 
 
 def fig1_accuracy(cpu_acc, gpu_acc):
-    # Two panels (CPU | GPU); colour codes the pruning method, so the p60
-    # scatter (structured, blue) is never confused with the red unstructured line.
-    fig, axes = plt.subplots(1, 2, figsize=(6.2, 2.6), sharey=True)
-    for ax, (title, acc) in zip(axes, (("CPU", cpu_acc), ("GPU", gpu_acc))):
-        for method, color, marker in (("structured", "tab:blue", "o"),
-                                      ("unstructured", "tab:red", "s")):
+    # One panel, four lines: colour = method, line style = device. The p60
+    # bimodality is not plotted here (Fig.~4 shows the per-seed collapse).
+    fig, ax = plt.subplots(figsize=(3.4, 2.6))
+    for method, color, marker in (("structured", "tab:blue", "o"),
+                                  ("unstructured", "tab:red", "s")):
+        for src, acc, ls in (("CPU", cpu_acc, "-"), ("GPU", gpu_acc, "--")):
             xs, ys = [], []
             for pct in (10, 20, 40, 55, 60, 80):
                 key = (method, pct / 100)
                 if key in acc:
                     xs.append(pct)
                     ys.append(statistics.median(acc[key]))
-            ax.plot(xs, ys, color=color, marker=marker, ms=3, lw=1.2,
-                    label=method)
-        # No collapse annotation here: Fig.~4 shows the per-seed collapse.
-        ax.set_title(title, fontsize=8)
-        ax.set_xlabel("pruning ratio (%)", fontsize=7)
-        ax.set_xticks([20, 40, 60, 80])
-        ax.tick_params(labelsize=6)
-        ax.grid(alpha=0.3, lw=0.4)
-        ax.set_ylim(0.0, 1.0)
-        ax.legend(fontsize=6, frameon=False, loc="lower right")
-    axes[0].set_ylabel("test accuracy", fontsize=7)
+            ax.plot(xs, ys, color=color, ls=ls, marker=marker, ms=3, lw=1.2,
+                    label=f"{method} ({src})")
+    ax.set_xlabel("pruning ratio (%)")
+    ax.set_ylabel("test accuracy")
+    ax.set_xticks([20, 40, 60, 80])
+    ax.grid(alpha=0.3, lw=0.4)
+    ax.set_ylim(0.0, 1.0)
+    ax.legend(fontsize=6, frameon=False)
     fig.tight_layout()
     fig.savefig(os.path.join(OUT, "fig1_accuracy.pdf"))
     plt.close(fig)
