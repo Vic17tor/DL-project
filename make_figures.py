@@ -113,8 +113,8 @@ def fig2_speedup(cpu32, cpu1, gpu):
     ax.axhline(1.0, color="gray", lw=0.5, ls=":")
     ax.grid(alpha=0.3, lw=0.4)
     ax.legend(fontsize=5.5, frameon=False, ncol=2, loc="upper center",
-              bbox_to_anchor=(0.5, -0.20))
-    fig.subplots_adjust(left=0.16, bottom=0.30)
+              bbox_to_anchor=(0.5, -0.26))
+    fig.subplots_adjust(left=0.16, bottom=0.34)
     fig.savefig(os.path.join(OUT, "fig2_speedup.pdf"), bbox_inches="tight")
     plt.close(fig)
 
