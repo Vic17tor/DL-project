@@ -74,13 +74,15 @@ def fig1_accuracy(cpu_acc, gpu_acc):
     ax.annotate("reversal", xy=(80, 0.793), xytext=(70, 0.55),
                 fontsize=7, arrowprops=dict(arrowstyle="->", lw=0.5))
     # per-seed scatter at p60 (structured) so the bimodality is visible, not
-    # hidden behind a single median point
-    for src, acc, color, dx in (("CPU", cpu_acc, "tab:blue", -1.0),
-                                ("GPU", gpu_acc, "tab:red", 1.0)):
+    # hidden behind a single median point; horizontal jitter separates the two
+    # collapsed seeds that sit at the same chance-level accuracy
+    for src, acc, color, dx in (("CPU", cpu_acc, "tab:blue", -1.5),
+                                ("GPU", gpu_acc, "tab:red", 1.5)):
         key = ("structured", 0.6)
         if key in acc:
             vals = acc[key]
-            ax.scatter([60 + dx] * len(vals), vals, color=color, s=7,
+            jj = np.linspace(-0.45, 0.45, len(vals))
+            ax.scatter([60 + dx + j for j in jj], vals, color=color, s=7,
                        alpha=0.55, zorder=4, edgecolors="none")
     ax.set_xlabel("pruning ratio (%)")
     ax.set_ylabel("test accuracy")
@@ -108,13 +110,13 @@ def fig2_speedup(cpu32, cpu1, gpu):
     ax.set_xscale("log", base=2)
     ax.set_xticks(batches)
     ax.set_xticklabels([str(b) for b in batches], fontsize=6)
-    ax.set_xlabel("batch size")
+    ax.set_xlabel("batch size", labelpad=8)
     ax.set_ylabel("speedup vs dense")
     ax.axhline(1.0, color="gray", lw=0.5, ls=":")
-    ax.legend(fontsize=5.5, frameon=False, ncol=2, loc="upper center",
-              bbox_to_anchor=(0.5, -0.16))
     ax.grid(alpha=0.3, lw=0.4)
-    fig.tight_layout()
+    ax.legend(fontsize=5.5, frameon=False, ncol=2, loc="upper center",
+              bbox_to_anchor=(0.5, -0.14))
+    fig.tight_layout(rect=[0, 0.20, 1, 1])
     fig.savefig(os.path.join(OUT, "fig2_speedup.pdf"))
     plt.close(fig)
 

@@ -124,11 +124,11 @@ The dense baseline reaches $0.898$ test accuracy (mean over 8 seeds; validation 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\linewidth]{figures/fig1_accuracy.pdf}
-  \caption{Test accuracy vs pruning ratio, unstructured vs structured, after fine-tuning. Structured p60 is bimodal (2/8 seeds collapse, shown as per-seed scatter); at p80 the accuracy order reverses.}
+  \caption{Test accuracy vs pruning ratio, unstructured vs structured, after fine-tuning. Lines are all-seed medians; at p60 the dots are individual seeds (2/8 collapse to chance on each device). At p80 the accuracy order reverses.}
   \label{fig:rq1}
 \end{figure}
 
-At low-to-mid sparsity the two methods are close (p20: structured $0.898$, unstructured $0.899$), and unstructured is the more robust of the two. The picture changes sharply at high sparsity. \textbf{At p60, structured fine-tuning is bimodal}: across 8 seeds, 2 collapse to chance ($\approx 0.10$) while the other 6 reach $0.65$--$0.84$; reporting the mean ($\approx 0.52$) would hide the collapse, so we report the count (2/8) and the survivor median ($\approx 0.77$). \textbf{At p80 the accuracy advantage reverses}: structured reaches $0.793$ and is \emph{consistent} (spread $0.73$--$0.82$), while unstructured drops to $0.759$ and is \emph{erratic} (spread $0.58$--$0.88$, a $30$pp range). The hypothesis that unstructured better preserves accuracy at high sparsity therefore fails twice over at p80 --- on the mean and on the variance.
+At low-to-mid sparsity the two methods are close (p20: structured $0.898$, unstructured $0.899$), and unstructured is the more robust of the two. The picture changes sharply at high sparsity. \textbf{At p60, structured fine-tuning is bimodal}: across 8 seeds, 2 collapse to chance ($\approx 0.10$) while the other 6 reach $0.65$--$0.84$; reporting the mean ($\approx 0.52$) or even the all-seed median ($0.73$) would hide the collapse, so we report the count (2/8 collapse to chance) and the survivor spread ($0.65$--$0.84$), and show individual seeds rather than a single summary (Figure~\ref{fig:rq1}). \textbf{At p80 the accuracy advantage reverses}: structured reaches $0.793$ and is \emph{consistent} (spread $0.73$--$0.82$), while unstructured drops to $0.759$ and is \emph{erratic} (spread $0.58$--$0.88$, a $30$pp range). The hypothesis that unstructured better preserves accuracy at high sparsity therefore fails twice over at p80 --- on the mean and on the variance.
 
 \subsection{RQ2: Matched trade-offs}
 \label{sec:rq2}
