@@ -104,7 +104,7 @@
     NaN
   ],
   "train_acc": [
-    0.10102222222222222,
+    0.10095555555555556,
     0.1,
     0.1,
     0.1,
@@ -513,6 +513,6 @@
   ],
   "best_epoch": 1,
   "best_val_acc": 0.1,
-  "wall_clock_seconds": 1429.1611523628235,
-  "device": "cpu"
+  "wall_clock_seconds": 437.4042320251465,
+  "device": "cuda"
 }
