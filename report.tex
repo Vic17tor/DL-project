@@ -26,7 +26,7 @@
 \maketitle
 
 \begin{abstract}
-Nominal MAC reduction is an unreliable proxy for measured latency. On a CIFAR-10 AlexNet-style CNN, we benchmark unstructured magnitude and structured L1-norm pruning across CPU and GPU execution; unstructured sparsity leaves dense shapes---and latency---nearly unchanged. At four filter-pruning ratios (20\%, 40\%, 60\%, 80\%), removing 35.8--95.8\% of MACs yields 1.30--2.55$\times$ batch-1 speedup on CPU (32 threads) but 0.87--0.99$\times$ on GPU; at batch 128, p80 reaches 9.71$\times$ and 2.27$\times$. At p60, the default fine-tuning rate collapses two of eight runs per platform, but lowering it from 0.01 to 0.001 rescues all four collapsed runs and improves every seed per platform. Recovery also depends on the inherited checkpoint and the recovery seed, so the recovery protocol---jointly with the execution regime---reshapes the accuracy--latency frontier (under a same-shape latency proxy) and the deployment ranking.
+Nominal MAC reduction is an unreliable proxy for measured latency. On a CIFAR-10 AlexNet-style CNN, we benchmark unstructured magnitude and structured L1-norm pruning across CPU and GPU execution; unstructured sparsity leaves dense shapes---and latency---nearly unchanged. At four filter-pruning ratios (20\%, 40\%, 60\%, 80\%), removing 35.8--95.8\% of MACs yields 1.30--2.55$\times$ batch-1 speedup on CPU (32 threads) but 0.87--0.99$\times$ on GPU; at batch 128, p80 reaches 9.71$\times$ and 2.27$\times$. At p60, the default fine-tuning rate collapses two of eight runs per platform, but lowering it from 0.01 to 0.001 restores, in our sample, all four observed collapsed runs and improves every seed per platform. Recovery also depends on the inherited checkpoint and the recovery seed, so the recovery protocol---jointly with the execution regime---reshapes the accuracy--latency frontier (under a same-shape latency proxy) and the deployment ranking.
 
 \end{abstract}
 
@@ -88,7 +88,7 @@ Dense test medians are 0.8980 (CPU) / 0.8975 (GPU). Dense, structured p60/p80 an
 
 \textbf{Unstructured pruning does not materially accelerate these dense backends.} Across four ratios and eight batch sizes, speedups span 0.998--1.060$\times$ (CPU, 32 threads) and 0.998--1.002$\times$ (GPU). Zeroing weights leaves dense convolution shapes unchanged.
 
-\textbf{Structured speedup changes with workload.} CPU (32 threads) batch-1 speedups are 1.30--2.55$\times$ versus 0.87--0.99$\times$ on GPU (Table~\ref{tab:realization}, Fig.~\ref{fig:ratio_speedup}); at 90\% pruning CPU falls to 0.56$\times$ while GPU reaches 1.24$\times$. At batch 128, p80 reaches 9.71$\times$ on CPU and 2.27$\times$ on GPU. CPU realization rises from 0.56--0.65 at 32 threads to 0.87--0.98 at one thread, yet p80 takes 0.685 ms at one thread versus 0.309 ms at 32.
+\textbf{Structured speedup changes with workload.} CPU (32 threads) batch-1 speedups are 1.30--2.55$\times$ versus 0.87--0.99$\times$ on GPU (a system-level comparison; PyTorch versions differ, so hardware is not isolated; Table~\ref{tab:realization}, Fig.~\ref{fig:ratio_speedup}); at 90\% pruning CPU falls to 0.56$\times$ while GPU reaches 1.24$\times$. At batch 128, p80 reaches 9.71$\times$ on CPU and 2.27$\times$ on GPU. CPU realization rises from 0.56--0.65 at 32 threads to 0.87--0.98 at one thread, yet p80 takes 0.685 ms at one thread versus 0.309 ms at 32.
 
 \textbf{A two-term latency model describes the main CPU configurations but fails on GPU.} Splitting latency into overhead $O$ and compute $C$ as $T=O+(1-r)C$ implies $\eta=C/(O+C)$; a least-squares fit gives CPU $\eta\approx0.62$ but collapses to $C=0$ on GPU despite negative observed $\eta$ (Appendix).
 
@@ -122,7 +122,7 @@ At p80, structured medians are 0.798/0.797 versus 0.775/0.705 for unstructured (
 \subsection{RQ3: How does the recovery protocol affect accuracy?}
 \label{sec:rq3}
 
-\textbf{Capacity loss alone cannot explain p60 failure.} Two of eight default runs collapse per platform (CPU seeds 0 and 7; GPU seeds 3 and 6). With the same 20-epoch budget, lowering the learning rate from 0.01 to 0.001 rescues all four collapsed runs to 0.85--0.86 while holding capacity, parent, and seed fixed (Fig.~\ref{fig:paired_lr}). Across all eight seeds per platform, low-LR accuracies span 0.846--0.862 (CPU) and 0.854--0.864 (GPU), exceeding the best default survivors (0.838 and 0.823).
+\textbf{Capacity loss alone cannot explain p60 failure.} Two of eight default runs collapse per platform (CPU seeds 0 and 7; GPU seeds 3 and 6). With the same 20-epoch budget, lowering the learning rate from 0.01 to 0.001 restores, in our sample, all four observed collapsed runs to 0.85--0.86 while holding capacity, parent, and seed fixed (Fig.~\ref{fig:paired_lr}). Across all eight seeds per platform, low-LR accuracies span 0.846--0.862 (CPU) and 0.854--0.864 (GPU), exceeding the best default survivors (0.838 and 0.823).
 
 \textbf{Recovery failure is path-dependent and cannot be explained by capacity alone.} Crossing eight p60 parents with three recovery seeds separates the inherited checkpoint from the stochastic trajectory (Fig.~\ref{fig:parpath}): CPU parent 0 scores 0.10, 0.87 and 0.21 under seeds 0, 1 and 2, while GPU parent 4 collapses under all three crossing seeds yet recovers to 0.82 under its own seed. Across the 24 crossed cells, 3/24 (CPU) and 4/24 (GPU) fall below 0.15, partially overlapping the diagonal runs (29 unique cells); with one observation per cell, interaction effects cannot be separated from run-to-run variability.
 
@@ -228,7 +228,30 @@ J.~Frankle, G.~K.~Dziugaite, D.~M.~Roy, and M.~Carbin.
 \section{Reproducibility and Extended Details}
 \label{sec:appendix}
 
-\textbf{Code and data.} The repository is \url{https://github.com/Vic17tor/DL-project}; the test accuracies and latency measurements used for the figures are in \texttt{main} (\texttt{f1c9736}) under \texttt{figures\_data/}, and the GPU training histories are archived in \texttt{gpu} (\texttt{dd0c99f}). All 139 GPU histories record CUDA and match the validation scores in the test-result table. The GPU \texttt{env.json} records PyTorch 2.5.1+cu121 but reports CUDA unavailable and no GPU name; the CPU environment file describes a Windows machine, not the HPC node. Hardware descriptions use the separate node probes and job configuration. The CPU archive has only 52 history files, and neither archive includes checkpoints. The archived \texttt{prune\_eval.json} files are identical across branches; their immediate post-prune accuracies are not treated as independent GPU results. The shared \texttt{set\_threads} helper requests one inter-op thread and catches RuntimeError; the standalone probe reports a default of 64.
+\textbf{Code and data.} The repository is \url{https://github.com/Vic17tor/DL-project}; the test accuracies and latency measurements used for the figures are in \texttt{main} (\texttt{f1c9736}) under \texttt{figures\_data/}, and the GPU training histories are archived in \texttt{gpu} (\texttt{dd0c99f}). Table~\ref{tab:artifacts} maps each artifact to the claim it supports and whether it fully regenerates that claim.
+
+\begin{table}[t]
+  \centering
+  \caption{Artifact provenance. ``Reproducible'' marks whether the artifact fully regenerates the claim it supports; gaps are stated explicitly.}
+  \label{tab:artifacts}
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{p{0.22\linewidth}p{0.24\linewidth}p{0.13\linewidth}p{0.25\linewidth}}
+    \toprule
+    Artifact (location) & Supports & Reproducible & Gap / note \\
+    \midrule
+    \texttt{figures\_data/*.json} (main \texttt{f1c9736}) & accuracies and latencies in the figures & Yes & exact plotted values \\
+    GPU history files (139, \texttt{gpu} \texttt{dd0c99f}) & GPU training/validation curves & Yes & record CUDA; match the test table \\
+    CPU history files (52) & CPU training/validation curves & Partial & summary medians come from the test JSON \\
+    Environment files (GPU \texttt{env.json}; CPU file) & GPU PyTorch version & Partial & GPU records 2.5.1+cu121 but reports CUDA unavailable and no GPU name; CPU file describes Windows, not the HPC node, so CPU details use node probes \\
+    Node probes and job configuration & hardware and thread counts & Yes & used for the Hardware section \\
+    Checkpoints; \texttt{prune\_eval.json} & immediate post-prune accuracy & No & no checkpoints archived; \texttt{prune\_eval.json} identical across branches and not treated as independent GPU results \\
+    \texttt{set\_threads} helper & inter-op thread count & Partial & requests one thread and catches RuntimeError; the standalone probe reports a default of 64 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The environment-file gaps do not affect any quantitative result: every accuracy and latency in the main text comes from the figure JSONs and histories, and hardware descriptions come from the node probes and job configuration. The missing checkpoints only prevent re-verifying post-prune accuracy independently of the recorded test scores.
 
 \textbf{Full batch-size sweep.} Each protocol tests 15 models at eight batch sizes (120 cells); Fig.~\ref{fig:speedup} shows a subset. For structured p80, CPU (32 threads) speedup rises from $2.55\times$ at batch 1 to $8.07\times$ at batch 64 and $9.71\times$ at batch 128; GPU reaches $0.94\times$, $1.31\times$ and $2.27\times$. CPU p90 batch-1 round medians span 1.410--1.428 ms versus dense 0.776--0.797 ms. Extra timing-only ratios do not establish accuracy--latency trade-offs. Measurements are in \texttt{outputs/latency\_protocol.json} and \texttt{outputs/latency\_protocol\_threads1.json} (CPU).
 
