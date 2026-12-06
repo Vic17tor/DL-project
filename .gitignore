@@ -28,3 +28,9 @@ logs/
 Thumbs.db
 .idea/
 .vscode/
+
+# --- LaTeX build artifacts ---
+report.aux
+report.log
+report.out
+report.pdf
