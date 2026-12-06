@@ -97,8 +97,13 @@ def compute_macs(model, input_shape=(3, 32, 32), nominal: bool = False) -> int:
             handles.append(m.register_forward_hook(linear_hook))
 
     try:
+        # run the dummy input on the model's own device (CPU or CUDA)
+        try:
+            model_device = next(model.parameters()).device
+        except StopIteration:
+            model_device = torch.device("cpu")
         with torch.no_grad():
-            model(torch.zeros(1, *input_shape))
+            model(torch.zeros(1, *input_shape, device=model_device))
     finally:
         for h in handles:
             h.remove()

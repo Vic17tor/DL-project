@@ -1,6 +1,6 @@
 \documentclass{article}
 
-\usepackage[preprint]{neurips_2026}
+\usepackage[preprint,nonatbib]{neurips_2026}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage{hyperref}
@@ -17,8 +17,8 @@
 
 \title{From Sparsity to Speedup: When Does Pruning Actually Accelerate Inference?}
 
-\author{Seng Hoi LAM \\
-  HKUST(GZ)
+\author{Seng Hoi LAM (50024692)\\
+  \texttt{shlam616@connect.hkust-gz.edu.cn}
 }
 
 \begin{document}
@@ -26,89 +26,36 @@
 \maketitle
 
 \begin{abstract}
-We investigate when nominal pruning gains translate into practical inference speedup.
-On a CIFAR-10 AlexNet-style CNN, we apply unstructured (magnitude) and structured
-(filter L1-norm) pruning at 20--80\% ratios, measuring accuracy and batch-1 latency on
-\textbf{both CPU and GPU}. We find: (1)~unstructured pruning does not accelerate the tested
-dense backends, while structured pruning's speedup is conditional on the workload being
-compute-bound --- \emph{realization} (measured latency reduction divided by nominal MAC reduction)
-ranges from negative values on GPU batch-1 to $\approx 0.9$ on CPU single-thread;
-(2)~at p80 the accuracy advantage \emph{reverses}, structured being both more accurate and
-more consistent than unstructured; (3)~inherited weights are \emph{``trapped''} in a narrow
-learning-rate window at high sparsity (lr 0.001 survives, 0.01 is bimodal, 0.1 causes complete collapse), while
-scratch training matches or exceeds fine-tuning; (4)~the \emph{identity} of collapsing seeds
-is fragile to the numerical environment (the two platforms keep largely non-overlapping
-channel sets) while the observed collapse fraction is 2/8 on both. Sparsity-to-speedup thus appears governed
-by the hardware's overhead-to-compute ratio, not an intrinsic property of pruning.
+Nominal MAC reduction is an unreliable proxy for measured latency. On a CIFAR-10 AlexNet-style CNN, we benchmark unstructured magnitude and structured L1-norm pruning across CPU and GPU execution; unstructured sparsity leaves dense shapes---and latency---nearly unchanged. At four filter-pruning ratios (20\%, 40\%, 60\%, 80\%), removing 35.8--95.8\% of MACs yields 1.30--2.55$\times$ batch-1 speedup on CPU (32 threads) but 0.87--0.99$\times$ on GPU; at batch 128, p80 reaches 9.71$\times$ and 2.27$\times$. At p60, the default fine-tuning rate collapses two of eight runs per platform, but lowering it from 0.01 to 0.001 rescues all four collapsed runs and improves every seed per platform. Recovery also depends on the inherited checkpoint and the recovery seed, so the recovery protocol---jointly with the execution regime---reshapes the accuracy--latency frontier (under a same-shape latency proxy) and the deployment ranking.
+
 \end{abstract}
 
 \section{Introduction}
 \label{sec:intro}
 
-Neural network pruning reduces a model's parameter count and FLOPs, and pruning papers
-routinely report these reductions as if they were speedup. But whether a nominal compression
-becomes a real latency reduction is decided by the execution environment, not by the
-compression itself. On a dense backend, zeroing weights (unstructured pruning) removes
-parameters but not multiply-accumulates; and even when structure is genuinely removed
-(structured pruning), the per-call overhead of dispatching a forward pass can dominate the
-remaining arithmetic at inference-relevant batch sizes.
-
-\textbf{We ask: when does pruning actually accelerate inference?} We study this on a
-CIFAR-10 AlexNet-style CNN, with two pruning methods --- unstructured magnitude pruning
-\cite{han2015} and structured filter L1-norm pruning \cite{li2017} --- across 20--80\%
-ratios, measuring both accuracy and batch-1 latency on \textbf{two hardware platforms} (a
-CPU and a GPU). We organize the study around four questions:
-\textbf{(RQ1)} how does pruning rate affect accuracy; \textbf{(RQ2)} how do the two methods
-trade off accuracy against speedup at matched accuracy/computation; \textbf{(RQ3)} does
-nominal MAC reduction become measured latency speedup; \textbf{(RQ4)} on a compact
-architecture, does inherited-weight fine-tuning beat training from scratch?
-
-Our contributions: (1)~a cross-hardware characterization of the \emph{realization} of nominal
-compression --- measured latency reduction divided by nominal MAC reduction --- showing
-the overhead-to-compute ratio is a useful explanatory variable across the tested platforms; (2)~the observation
-that at high compression (p80) the accuracy advantage \emph{reverses}, with structured
-pruning both more accurate and more consistent than unstructured; (3)~a mechanism for the
-fine-tuning deficit at high sparsity --- inherited weights sit in a narrow learning-rate
-window (``trapped''), whereas scratch training matches or exceeds fine-tuning; (4)~evidence
-that the \emph{identity} of collapsing seeds is fragile to the numerical environment while
-the observed collapse fraction is 2/8 on both platforms.
+Unstructured pruning zeros weights without changing dense tensor shapes; structured pruning removes filters and shrinks those shapes. Neither nominal sparsity nor MAC reduction measures latency directly, and prior work either builds hardware-aware methods around measured latency \cite{netadapt,amc} or relies on specialized sparse kernels \cite{gale2020}, leaving open how a fixed pruning rule behaves across execution regimes and how its recovery protocol reshapes the accuracy--latency trade-off. We compare magnitude pruning \cite{han2015} and filter L1-norm pruning \cite{li2017} on a CIFAR-10 AlexNet-style CNN and contribute: (i) a cross-regime speedup-realization study over batch size, thread count, and CPU/GPU; (ii) controlled recovery experiments showing a lower learning rate rescues p60 runs that collapse at the default rate, with the outcome depending on both the inherited checkpoint and the recovery seed; and (iii) an accuracy--latency frontier that turns these into deployment choices.
 
 \section{Related Work}
 \label{sec:related}
 
-\textbf{Pruning methods.} Magnitude-based unstructured pruning removes individual small-$|w|$
-weights and retrains \cite{han2015}; structured filter pruning removes whole filters
-identified by L1-norm together with their feature maps, yielding smaller dense networks
-runnable on standard BLAS libraries \cite{li2017}. Li et al.\ already note that irregular
-sparsity fails to reduce convolutional compute --- the motivation for structure. Gale et
-al.\ show magnitude pruning is a strong baseline against more complex sparsity techniques,
-and that, in their experiments, unstructured sparse architectures learned by pruning cannot
-be trained from scratch to match the accuracy of joint sparsification and optimization
-\cite{gale2019}.
+\textbf{Pruning and execution.} Han et al. prune individual weights, Li et al. remove filters for dense-library compatibility, Gale et al. establish magnitude pruning as a baseline, and Cheng et al. survey structured versus unstructured acceleration \cite{han2015,li2017,gale2019,cheng2024}. These works leave open how much of the claimed MAC reduction survives as measured speedup across batch size, thread count, and backend---the gap this paper quantifies.
 
-\textbf{What matters for the pruned model.} Liu et al.\ find that, for structured pruning,
-fine-tuning a pruned model gives comparable-or-worse accuracy than training the same compact
-architecture from scratch --- the architecture, not the inherited weights, is what matters
-\cite{liu2019}. Renda et al.\ propose learning-rate rewinding as a better retraining scheme
-than low-lr fine-tuning \cite{renda2020}. Liao et al.\ show unstructured pruning can induce
-\emph{layer collapse} through a neuron-entropy mechanism \cite{liao2024}.
+\textbf{Hardware-aware compression.} NetAdapt shows 19\% fewer MACs can incur 29\% higher latency \cite{netadapt}; AMC searches compression policies under constraints \cite{amc}; sparse GPU kernels realize unstructured speedups \cite{gale2020}. In contrast, we hold the pruning rule fixed and measure realization across execution regimes.
 
-\textbf{Our position.} Most of this work measures a single hardware platform and reports
-nominal FLOP/parameter reduction, not measured latency. We measure actual batch-1 latency on
-two platforms and treat the gap between nominal compression and measured speedup --- and its
-hardware dependence --- as the object of study, connecting the accuracy findings (fragility,
-scratch-vs-fine-tune) to the efficiency findings through a single regime variable.
+\textbf{Recovery.} Liu et al. find that scratch training can match or outperform inherited-weight fine-tuning, and Renda et al. show that retraining schedules affect pruning outcomes \cite{liu2019,renda2020}. Le and Hua systematically compare retraining variants and find the recovery recipe matters as much as the pruning rule; Gadhikar and Burkholz show that the learning rate during rewinding controls whether a pruned network recovers \cite{le2021,gadhikar2024}; and Frankle et al. relate initialization to the optimization landscape through linear mode connectivity \cite{frankle2020}. In our one-shot structured setting with a short recovery budget, we isolate the learning rate while holding capacity, parent, and seed fixed at a collapsed run, and we cross inherited checkpoints with recovery seeds.
 
 \section{Methodology}
 \label{sec:method}
 
-\textbf{Model and data.} We train a simplified AlexNet-style CNN on CIFAR-10: five $3\times3$ conv layers with 64, 192, 384, 256, 256 channels, $2\times2$ max-pooling after conv1/2/5, global-average pooling, and a linear classifier ($256\rightarrow 10$); no BatchNorm/Dropout. The data is split 45k/5k/10k (stratified, seed 42); the test split is held out until final evaluation. Images are normalized with the training-set mean/std, and training augments with pad-4 random-crop-32 and horizontal flip. Training uses SGD (momentum 0.9, weight decay $5\times10^{-4}$, batch 128) with a cosine schedule: dense baselines and scratch models train 100 epochs at base lr 0.1; fine-tuning runs 20 epochs at lr 0.01. A checkpoint is selected by best validation accuracy.
+\textbf{Model and data.} The network has five $3\times3$ convolutions (64, 192, 384, 256, 256 channels) with ReLU, $2\times2$ max-pooling after conv1/2/5, global-average pooling and a linear classifier. CIFAR-10 is split 45k/5k train/validation (seed 42) with the 10k test set unchanged. The seed fixes the data order, augmentation, and RNG; normalization statistics are computed on the training split only. Training uses SGD (momentum 0.9, weight decay $5\times10^{-4}$, batch 128, cosine decay to a near-zero final LR) with pad-4 crop and flip; dense/scratch uses 100 epochs at lr 0.1 and default fine-tuning 20 at lr 0.01, maximizing validation accuracy. Recovery controls further vary the fine-tuning learning rate (0.001 and 0.1) and the scratch budget (20 epochs), and a parent$\times$seed crossing evaluates eight fixed p60 checkpoints under three recovery seeds each, probing sensitivity to inherited checkpoints and stochastic recovery trajectories.
 
-\textbf{Pruning.} Unstructured pruning zeroes the smallest-$|w|$ weights of each conv layer under a fixed mask re-applied after every optimizer step (zeros cannot regrow). Structured pruning ranks filters by L1-norm on the \emph{original} dense baseline, keeps the top $(1-p)$ filters per layer, and rebuilds a genuinely smaller network, removing the matching input channels of the following layer and of the classifier. We prune ratios $p\in\{0.2,0.4,0.6,0.8\}$ (plus $0.1$ and $0.55$ to resolve the accuracy curve near the fragile region), each once from the dense checkpoint.
+\textbf{Pruning.} Unstructured pruning zeros the smallest-magnitude weights per layer and reapplies a fixed mask; structured pruning retains the top $(1-p)$ L1-norm filters per layer. Main ratios are $p\in\{0.2,0.4,0.6,0.8\}$ (plus 0.1 and 0.55 for accuracy), each derived in one shot from its dense checkpoint; 0.3, 0.5, 0.7 and 0.9 are timed only.
 
-\textbf{Metrics.} We report \emph{dense MACs} (computed from the actual tensor shapes; unstructured pruning leaves them unchanged) and \emph{nominal MACs} (counting only non-zero connections). \emph{Realization} is defined as measured latency reduction divided by dense-MAC reduction. Accuracy is top-1 on the held-out test set.
+\textbf{Metrics.} Realization $\eta=(1-1/S)/R_{\mathrm{MAC}}$ divides fractional latency reduction by nominal MAC reduction (of nonzero connections). Accuracy is test-set top-1; MAC counts are analytical (convolutional and linear layers), not hardware instruction measurements.
 
-\textbf{Latency protocol.} Experiments run on an Intel Xeon Platinum 8358P CPU and an NVIDIA A800 GPU; the CPU uses PyTorch 2.15 (CPU build), the GPU PyTorch 2.5.1 (CUDA 12.1, cuDNN 9.1.0). Batch-1 forward latency is measured on dedicated (exclusive) nodes: 100 warm-up forwards, then 200 forwards repeated in 10 groups, reporting the median of the 10 group means, with models interleaved to control slow drift. CPU runs pin the thread count (32 and 1); GPU runs time a synchronized forward with wall-clock, which includes kernel-launch overhead. We additionally sweep batch size $\{1,2,4,8,16,32,64,128\}$ to move along the overhead-to-compute axis.
+\textbf{Hardware.} The CPU is a Xeon Platinum 8358P (2 sockets, 64 cores, no hyperthreading) with PyTorch 2.15.0+cpu; the A800 GPU uses the same host and PyTorch 2.5.1+cu121. Intra-op threads are 32 or 1 on CPU and 8 on GPU.
+
+\textbf{Latency protocol.} We time freshly pruned models, using their latency as a same-shape proxy for recovered models. Batch-1 timing uses 100 warm-ups and 10 groups of 200 forwards, reported as medians of five round medians; batch sweeps use three rounds. GPU timing synchronizes around each group (amortized forward time). At p40, fine-tuned weights and a second parent seed each change latency by under 1\%, supporting the proxy, though low-LR p60 is not independently timed.
 
 \section{Experiments}
 \label{sec:exp}
@@ -116,64 +63,180 @@ scratch-vs-fine-tune) to the efficiency findings through a single regime variabl
 \subsection{Setup}
 \label{sec:setup}
 
-The dense baseline reaches $0.898$ test accuracy (median over 8 seeds; validation $0.903$, a selection gap of $\approx 0.5$pp). All accuracy numbers below are test-set top-1, reported as the median over seeds (spreads are min--max); latency is batch-1 unless stated. Most cells use 3 seeds, except the fragile cells (structured p60/p80 and unstructured p80) which use 8. Unstructured and structured pruning remove different fractions of computation for the same ratio label (structured $p$ removes $\approx (1-(1-p)^2)$ of MACs), so matched comparisons use nominal-MAC matching (Section~\ref{sec:rq2}).
+Dense test medians are 0.8980 (CPU) / 0.8975 (GPU). Dense, structured p60/p80 and unstructured p80 use eight seeds per platform (three otherwise); accuracy summaries are medians with observed min--max ranges, not confidence intervals.
 
-\subsection{RQ1: How does pruning rate affect accuracy?}
+\subsection{RQ1: Does nominal reduction become speedup?}
 \label{sec:rq1}
-
-At low sparsity the two methods are close (p20: structured $0.898$, unstructured $0.899$). At mid-to-high sparsity, structured fine-tuning enters a fragile region whose \emph{onset is platform-dependent}: on the CPU it stays stable at p40 ($0.889$) and collapses only at p60; on the GPU it already degrades at p40 (median $0.71$, 2/3 seeds below $0.72$) before collapsing at p60. \textbf{At p60, structured fine-tuning is bimodal on both platforms}: 2/8 seeds collapse to chance ($\approx 0.10$) on each, while the surviving seeds span $0.65$--$0.84$ on the CPU (all-seed median $0.73$) and $0.59$--$0.82$ on the GPU (all-seed median $0.67$). Reporting any single summary statistic would hide the collapse, so we report the count (2/8) and the per-platform survivor spread; the per-seed collapse is shown in Figure~\ref{fig:rq4collapse}. \textbf{At p80 the accuracy advantage reverses on both platforms}: structured reaches $0.793$ (CPU) / $0.799$ (GPU) and is \emph{consistent} (spread $0.73$--$0.82$ / $0.78$--$0.82$), while unstructured drops to $0.759$ (CPU) / $0.72$ (GPU) and is \emph{erratic} (spread $0.58$--$0.88$ on both). The hypothesis that unstructured better preserves accuracy at high sparsity therefore fails twice over at p80 --- on both median accuracy and observed spread --- on both platforms.
-
-\subsection{RQ2: Matched trade-offs}
-\label{sec:rq2}
-
-Equal-ratio labels compare different compression, so we match on validation accuracy (within $0.5$pp) and report test accuracy. At matched accuracy (test $\approx 0.898$), structured p20 ($0.898$, latency $0.605$\,ms) pairs with unstructured p20/p40/p60 ($0.897$--$0.899$, latency $\approx 0.79$\,ms): structured is $1.31\times$ faster. At approximately matched nominal computation, structured p20 (executes $64\%$ of dense MACs) and unstructured p40 (nominally $60\%$) are comparable in both computation and accuracy ($0.898$ vs $0.897$), yet structured is again $1.31\times$ faster. The structured speedup advantage is therefore not an artifact of comparing at different compression.
-
-\subsection{RQ3: Does nominal reduction become speedup?}
-\label{sec:rq3}
 
 \begin{figure}[t]
   \centering
   \begin{subfigure}[t]{0.48\linewidth}
     \centering
-    \includegraphics[width=\linewidth]{figures/fig1_accuracy.pdf}
-    \caption{Accuracy vs pruning ratio after fine-tuning; structured p60 is bimodal (2/8 collapse), and at p80 the accuracy order reverses.}
-    \label{fig:rq1}
+    \includegraphics[width=\linewidth,height=1.4in,keepaspectratio]{figures/fig1_ratio_speedup.pdf}
+    \caption{Ratio sweep}
+    \label{fig:ratio_speedup}
   \end{subfigure}\hfill
   \begin{subfigure}[t]{0.48\linewidth}
     \centering
-    \includegraphics[width=\linewidth]{figures/fig2_speedup.pdf}
-    \caption{Speedup vs batch size (log$_2$ x-axis): CPU accelerates from batch 1, GPU only from batch 64; unstructured stays flat. Realization in Table~\ref{tab:realization}.}
-    \label{fig:rq3}
+    \includegraphics[width=\linewidth,height=1.4in,keepaspectratio]{figures/fig2_speedup.pdf}
+    \caption{Batch sweep}
+    \label{fig:speedup}
   \end{subfigure}
+  \caption{Execution-dependent speedup. (a) Batch-1 speedup versus pruning ratio for structured pruning under three execution regimes, each normalized by its own dense baseline; the horizontal line is 1$\times$ and the log scale exposes the p90 CPU slowdown. (b) Batch-size speedup for S60, S80 and U80 across CPU (32t, 1t) and GPU (log scale).}
+  \label{fig:speedup_overview}
 \end{figure}
 
-\textbf{Unstructured pruning does not accelerate the tested dense backends.} On both CPU and GPU and at every batch size, unstructured models run at $\approx 1.0\times$ the dense latency: the dense backend still multiplies the zeroed weights, so nominal sparsity removes no arithmetic.
+\textbf{Unstructured pruning does not materially accelerate these dense backends.} Across four ratios and eight batch sizes, speedups span 0.998--1.060$\times$ (CPU, 32 threads) and 0.998--1.002$\times$ (GPU). Zeroing weights leaves dense convolution shapes unchanged.
 
-\textbf{Structured speedup is conditional.} On the CPU at batch-1, structured pruning yields real speedup ($1.30\times$ at p20 to $2.55\times$ at p80); with a single thread the speedup grows ($3.70\times$ at p60), and at batch 128 it reaches $9.71\times$ at p80 with 32 threads (or $\approx 11.4\times$ with a single thread), the speedup increasing overall with batch size though not strictly monotonically. On the GPU the same pruned models do \emph{not} accelerate at small batch ($0.87$--$1.04\times$ at batch-1, several ratios slightly \emph{slower} than dense) and only begin to pay off at batch 64 ($1.31\times$) and 128 ($2.27\times$). The results are consistent with an effective per-call overhead (inferred from the latency scaling rather than measured independently): $\approx 0.3$--$0.5$\,ms on the CPU and $\approx 0.37$\,ms on the GPU, against which batch-1 arithmetic is small --- especially on the GPU, where it is nearly negligible. Realization therefore spans negative values on GPU batch-1 (pruning is slightly \emph{slower}), $0.55$--$0.63$ (CPU batch-1, 32 threads), $0.87$--$0.91$ (CPU batch-1, 1 thread), and approaches $1$ only at large batch. These measurements suggest the \emph{overhead-to-compute ratio} is a useful explanatory variable across the tested platforms.
+\textbf{Structured speedup changes with workload.} CPU (32 threads) batch-1 speedups are 1.30--2.55$\times$ versus 0.87--0.99$\times$ on GPU (Table~\ref{tab:realization}, Fig.~\ref{fig:ratio_speedup}); at 90\% pruning CPU falls to 0.56$\times$ while GPU reaches 1.24$\times$. At batch 128, p80 reaches 9.71$\times$ on CPU and 2.27$\times$ on GPU. CPU realization rises from 0.56--0.65 at 32 threads to 0.87--0.98 at one thread, yet p80 takes 0.685 ms at one thread versus 0.309 ms at 32.
 
-\textbf{A deployment consequence.} At batch-1, a \emph{pruned} model is faster on the CPU than on the GPU: structured p80 runs in $0.309$\,ms on the CPU versus $0.399$\,ms on the GPU, because pruning removes the CPU's arithmetic but not the GPU's launch overhead. We return to this in the Discussion.
+\textbf{A two-term latency model describes the main CPU configurations but fails on GPU.} Splitting latency into overhead $O$ and compute $C$ as $T=O+(1-r)C$ implies $\eta=C/(O+C)$; a least-squares fit gives CPU $\eta\approx0.62$ but collapses to $C=0$ on GPU despite negative observed $\eta$ (Appendix).
+
+\subsection{RQ2: How does pruning rate affect accuracy?}
+\label{sec:rq2}
+
+\begin{figure}[t]
+  \centering
+  \begin{subfigure}[t]{0.48\linewidth}
+    \centering
+    \includegraphics[width=\linewidth,height=1.4in,keepaspectratio]{figures/fig1_accuracy.pdf}
+    \caption{Accuracy vs ratio}
+    \label{fig:accuracy}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.48\linewidth}
+    \centering
+    \includegraphics[width=\linewidth,height=1.4in,keepaspectratio]{figures/fig2_paired_lr.pdf}
+    \caption{Paired LR recovery}
+    \label{fig:paired_lr}
+  \end{subfigure}
+  \caption{Accuracy and recovery stability. (a) Median fine-tuned accuracy versus pruning ratio with observed seed min--max ranges (not confidence intervals); the dash-dot line marks the 0.15 collapse threshold and the dotted line the dense median (n=3 except structured p60/p80 and unstructured p80 at n=8). (b) Paired default-LR (0.01) versus low-LR (0.001) p60 accuracy over 20 epochs (eight seeds per platform); all eight improve.}
+  \label{fig:accuracy_recovery}
+\end{figure}
+
+At p20, structured and unstructured medians differ by under 0.2 pp. At p40, structured CPU median is 0.889; GPU's three runs span 0.607--0.891.
+
+\textbf{Accuracy is non-monotonic.} Structured median accuracy rises from p60 to p80 by 7.2 pp (CPU) and 12.6 pp (GPU); p80 beats p60 in seven of eight matched seeds (Fig.~\ref{fig:accuracy}). Two of eight p60 runs collapse below 0.15; the six survivors peak at 0.838 (CPU) and 0.823 (GPU).
+
+At p80, structured medians are 0.798/0.797 versus 0.775/0.705 for unstructured (CPU/GPU). Paired mean differences are +3.39 pp (CPU; 95\% t CI $[-5.28,12.06]$) and +7.78 pp (GPU; $[-2.67,18.22]$); neither establishes an advantage.
+
+\subsection{RQ3: How does the recovery protocol affect accuracy?}
+\label{sec:rq3}
+
+\textbf{Capacity loss alone cannot explain p60 failure.} Two of eight default runs collapse per platform (CPU seeds 0 and 7; GPU seeds 3 and 6). With the same 20-epoch budget, lowering the learning rate from 0.01 to 0.001 rescues all four collapsed runs to 0.85--0.86 while holding capacity, parent, and seed fixed (Fig.~\ref{fig:paired_lr}). Across all eight seeds per platform, low-LR accuracies span 0.846--0.862 (CPU) and 0.854--0.864 (GPU), exceeding the best default survivors (0.838 and 0.823).
+
+\textbf{Recovery failure is path-dependent and cannot be explained by capacity alone.} Crossing eight p60 parents with three recovery seeds separates the inherited checkpoint from the stochastic trajectory (Fig.~\ref{fig:parpath}): CPU parent 0 scores 0.10, 0.87 and 0.21 under seeds 0, 1 and 2, while GPU parent 4 collapses under all three crossing seeds yet recovers to 0.82 under its own seed. Across the 24 crossed cells, 3/24 (CPU) and 4/24 (GPU) fall below 0.15, partially overlapping the diagonal runs (29 unique cells); with one observation per cell, interaction effects cannot be separated from run-to-run variability.
+
+\textbf{High-LR failure is not specific to extreme pruning.} At lr 0.1 and 20 epochs, all 12 inherited-weight runs per platform score 0.10 while all 12 scratch runs exceed 0.80 (Table~\ref{tab:highlr}).
+
+\subsection{RQ4: Matched trade-offs}
+\label{sec:rq4}
+
+Matching validation medians within 0.5 pp pairs structured p20 with unstructured p20/p40/p60; their test medians stay close (CPU: 0.8986 vs 0.8974--0.8984; GPU: 0.8952 vs 0.8947--0.8961). For structured p20 versus unstructured p40, speedup is 1.31$\times$ on CPU but 0.87$\times$ on GPU, at approximately matched MACs (107.2M vs 100.2M). This comparison is retrospective and exploratory.
+
+\section{Discussion}
+\label{sec:discussion}
+
+Three findings share one through-line: lower MACs need not lower latency (RQ1), lower capacity need not explain failed recovery (RQ3), and both recovery protocol and execution regime matter for ranking (RQ4).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.98\linewidth,height=1.3in,keepaspectratio]{figures/fig5_pareto.pdf}
+  \caption{Batch-1 median-point Pareto frontiers (CPU 32 threads; dense, structured/unstructured p20--p80, low-LR p60 S60*); scratch excluded. S60* uses default p60 latency as a same-shape proxy; the dotted line is an illustrative 0.85 floor. Descriptive; seed ranges in Fig.~\ref{fig:accuracy}.}
+  \label{fig:pareto}
+\end{figure}
+
+\textbf{Platform differences in speedup.} Structured pruning shrinks tensors, whose efficiency depends on backend kernels and batch size; the CPU/GPU gap is consistent with GPU underutilization and CPU thread overhead (unprofiled).
+
+\textbf{Recovery-seed sensitivity.} The same checkpoint yields divergent outcomes across recovery seeds, indicating sensitivity to stochastic recovery trajectories; our experiments cannot isolate SGD stochasticity from other run-to-run variability.
+
+\textbf{Deployment implications.} Lower LR moves p60 onto the CPU frontier (fastest above a 0.85 floor within our candidate set and 20-epoch budget), whereas on GPU dense still dominates, so recovery's value is deployment-dependent.
+
+\textbf{Limitations.} One architecture/dataset; p60's 2/8 collapse rate has a Wilson 95\% CI of 7--59\%. Timing is within-session; cross-platform comparisons change PyTorch versions, so they do not isolate hardware. Model fits are descriptive. We use the public CIFAR-10 benchmark with no personal data or human subjects.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+Rank pruning candidates by target-workload latency and recovered accuracy, not nominal compression: greater MAC reduction can increase latency, poor recovered accuracy at p60 is not a capacity ceiling (lower LR rescues collapses), and recovery protocols reshape the accuracy--latency frontier. Future work: profile the p90 slowdown and retest recovery across seeds and architectures.
+
+\clearpage
+\begin{thebibliography}{12}
+
+\bibitem{han2015}
+S.~Han, J.~Pool, J.~Tran, and W.~J.~Dally.
+\newblock Learning both weights and connections for efficient neural networks.
+\newblock In \emph{NeurIPS}, 2015.
+
+\bibitem{li2017}
+H.~Li, A.~Kadav, I.~Durdanovic, H.~Samet, and H.~P.~Graf.
+\newblock Pruning filters for efficient convnets.
+\newblock In \emph{ICLR}, 2017.
+
+\bibitem{gale2019}
+T.~Gale, E.~Elsen, and S.~Hooker.
+\newblock The state of sparsity in deep neural networks.
+\newblock arXiv:1902.09574, 2019.
+
+\bibitem{cheng2024}
+H.~Cheng, M.~Zhang, and J.~Q.~Shi.
+\newblock A survey on deep neural network pruning: Taxonomy, comparison, analysis, and recommendations.
+\newblock \emph{IEEE Transactions on Pattern Analysis and Machine Intelligence}, 46(12):10558--10578, 2024. doi:10.1109/TPAMI.2024.3447085.
+
+\bibitem{netadapt}
+T.-J.~Yang, A.~Howard, B.~Chen, X.~Zhang, A.~Go, M.~Sandler, V.~Sze, and H.~Adam.
+\newblock NetAdapt: Platform-aware neural network adaptation for mobile applications.
+\newblock In \emph{ECCV}, 2018.
+
+\bibitem{amc}
+Y.~He, J.~Lin, Z.~Liu, H.~Wang, L.-J.~Li, and S.~Han.
+\newblock AMC: AutoML for model compression and acceleration on mobile devices.
+\newblock In \emph{ECCV}, 2018.
+
+\bibitem{gale2020}
+T.~Gale, M.~Zaharia, C.~Young, and E.~Elsen.
+\newblock Sparse GPU kernels for deep learning.
+\newblock In \emph{SC}, 2020.
+
+\bibitem{liu2019}
+Z.~Liu, M.~Sun, T.~Zhou, G.~Huang, and T.~Darrell.
+\newblock Rethinking the value of network pruning.
+\newblock In \emph{ICLR}, 2019.
+
+\bibitem{renda2020}
+A.~Renda, J.~Frankle, and M.~Carbin.
+\newblock Comparing rewinding and fine-tuning in neural network pruning.
+\newblock In \emph{ICLR}, 2020.
+
+\bibitem{le2021}
+D.~H.~Le and B.-S.~Hua.
+\newblock Network pruning that matters: A case study on retraining variants.
+\newblock In \emph{ICLR}, 2021.
+
+\bibitem{gadhikar2024}
+A.~Gadhikar and R.~Burkholz.
+\newblock Masks, signs, and learning rate rewinding.
+\newblock In \emph{ICLR}, 2024.
+
+\bibitem{frankle2020}
+J.~Frankle, G.~K.~Dziugaite, D.~M.~Roy, and M.~Carbin.
+\newblock Linear mode connectivity and the lottery ticket hypothesis.
+\newblock In \emph{ICML}, 2020.
+
+\end{thebibliography}
+
+\appendix
+
+\section{Reproducibility and Extended Details}
+\label{sec:appendix}
+
+\textbf{Code and data.} The repository is \url{https://github.com/Vic17tor/DL-project}; CPU results are in \texttt{main} (\texttt{d042ea7}) and GPU results in \texttt{gpu} (\texttt{dd0c99f}). All 139 GPU histories record CUDA and match the validation scores in the test-result table. The GPU \texttt{env.json} records PyTorch 2.5.1+cu121 but reports CUDA unavailable and no GPU name; the CPU environment file describes a Windows machine, not the HPC node. Hardware descriptions use the separate node probes and job configuration. The CPU archive has only 52 history files, and neither archive includes checkpoints. The archived \texttt{prune\_eval.json} files are identical across branches; their immediate post-prune accuracies are not treated as independent GPU results. The reported test accuracies and latency measurements come from the branch-specific result tables. The shared \texttt{set\_threads} helper requests one inter-op thread and catches RuntimeError; the standalone probe reports a default of 64.
+
+\textbf{Full batch-size sweep.} Each protocol tests 15 models at eight batch sizes (120 cells); Fig.~\ref{fig:speedup} shows a subset. For structured p80, CPU (32 threads) speedup rises from $2.55\times$ at batch 1 to $8.07\times$ at batch 64 and $9.71\times$ at batch 128; GPU reaches $0.94\times$, $1.31\times$ and $2.27\times$. CPU p90 batch-1 round medians span 1.410--1.428 ms versus dense 0.776--0.797 ms. Extra timing-only ratios do not establish accuracy--latency trade-offs. Measurements are in \texttt{outputs/latency\_protocol.json} and \texttt{outputs/latency\_protocol\_threads1.json} (CPU).
+
+\textbf{Two-term latency model.} With nonnegative overhead $O$, compute $C$ and MAC reduction $r$, $T_d=O+C$ and $T_p=O+(1-r)C$ imply $\eta=C/(O+C)$. Nonnegative least squares on the four main batch-1 points gives CPU (32 threads) $O=0.304$ ms, $C=0.486$ ms (RMSE 0.015 ms), predicting $\eta=0.615$; the GPU fit hits $C=0$ (RMSE 0.023 ms) while observed $\eta$ is negative, contradicting fixed overhead and constant per-MAC cost.
 
 \begin{table}[t]
   \centering
-  \caption{Batch-1 latency: CPU (32 threads) vs GPU.}
-  \label{tab:latency}
-  \begin{tabular}{lcccc}
-    \toprule
-    model & CPU ms & CPU speedup & GPU ms & GPU speedup \\
-    \midrule
-    dense            & 0.789 & 1.00$\times$ & 0.376 & 1.00$\times$ \\
-    structured p20   & 0.605 & 1.30$\times$ & 0.430 & 0.87$\times$ \\
-    structured p40   & 0.507 & 1.55$\times$ & 0.428 & 0.88$\times$ \\
-    structured p60   & 0.386 & 2.04$\times$ & 0.379 & 0.99$\times$ \\
-    structured p80   & 0.309 & 2.55$\times$ & 0.399 & 0.94$\times$ \\
-    unstructured p80 & 0.787 & 1.00$\times$ & 0.376 & 1.00$\times$ \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-\begin{table}[t]
-  \centering
-  \caption{Batch-1 realization $\eta = (1-1/S)/R_{\mathrm{MAC}}$ on CPU (32 threads) vs GPU, where $S$ is measured speedup and $R_{\mathrm{MAC}}$ the nominal MAC reduction. A negative $\eta$ means the pruned model is slower than dense.}
+  \caption{Batch-1 realization $\eta=(1-1/S)/R_{\mathrm{MAC}}$ for CPU (32 threads) and GPU; $S$ is speedup and $R_{\mathrm{MAC}}$ nominal MAC reduction. Negative $\eta$ denotes slowdown.}
   \label{tab:realization}
   \begin{tabular}{lccccc}
     \toprule
@@ -187,90 +250,41 @@ Equal-ratio labels compare different compression, so we match on validation accu
   \end{tabular}
 \end{table}
 
-\subsection{RQ4: Inherited weights vs scratch}
-\label{sec:rq4}
+\begin{table}[t]
+  \centering
+  \caption{High-LR recovery (lr 0.1, 20 epochs) across the four main ratios: every inherited-weight run collapses to 0.10 (3/3 per ratio), while every scratch run exceeds 0.80 (scratch20 medians over three seeds, with per-ratio minima in parentheses; CPU/GPU).}
+  \label{tab:highlr}
+  \begin{tabular}{lcc}
+    \toprule
+    ratio & inherited FT & scratch20 CPU / GPU (median, min) \\
+    \midrule
+    p20 & 0.100 & 0.867 (0.858) / 0.870 (0.861) \\
+    p40 & 0.100 & 0.864 (0.856) / 0.857 (0.853) \\
+    p60 & 0.100 & 0.848 (0.847) / 0.850 (0.849) \\
+    p80 & 0.100 & 0.811 (0.803) / 0.806 (0.805) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
 \begin{figure}[t]
   \centering
-  \begin{subfigure}[t]{0.48\linewidth}
-    \centering
-    \includegraphics[width=\linewidth]{figures/fig3_lr.pdf}
-    \caption{Learning-rate sensitivity of structured p60 fine-tuning (CPU): 0.001 survives, 0.01 bimodal, 0.1 dies; scratch (0.883) exceeds fine-tuning.}
-    \label{fig:rq4}
-  \end{subfigure}\hfill
-  \begin{subfigure}[t]{0.48\linewidth}
-    \centering
-    \includegraphics[width=\linewidth]{figures/fig4_collapse.pdf}
-    \caption{Per-seed collapse (accuracy $<0.15$): CPU seeds 0,7 vs GPU seeds 3,6 --- the same 2/8 rate, a different identity.}
-    \label{fig:rq4collapse}
-  \end{subfigure}
+  \includegraphics[width=0.9\linewidth]{figures/fig6_parpath.pdf}
+  \caption{Recovery instability across parent checkpoints and recovery seeds at 60\% structured pruning. Each cell reports test accuracy after 20 epochs of fine-tuning at learning rate 0.01. Asterisks denote default runs with identical parent and recovery seeds; red-bordered cells collapse below 0.15. Grey cells indicate unevaluated combinations. Variation across rows and columns illustrates sensitivity to both inherited checkpoints and stochastic recovery trajectories.}
+  \label{fig:parpath}
 \end{figure}
 
-\textbf{Scratch achieves the highest accuracy under the tested schedules.} On the same compact architecture, scratch (100 epochs) reaches $0.883$ at p60, above the default fine-tuned survivors ($\approx 0.77$) and far above the collapsed seeds; however, carefully-tuned fine-tuning (lr $0.001$, 20 epochs) recovers to $0.86$, closing most of the gap. The deficit is thus not an inherent property of inherited weights, but of the default fine-tuning schedule (lr $0.01$, 20 epochs) --- consistent with Liu et al.'s observation that the architecture, not the inherited weights, is what matters.
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig3_lr.pdf}
+  \caption{Individual p60 fine-tuning runs by learning rate, shown separately for CPU and GPU. Fine-tuning uses 20 epochs (n=8 at LR 0.001, n=8 at LR 0.01, and n=3 at LR 0.1). Dashed and dotted horizontal lines show platform-specific scratch-training medians for 20 and 100 epochs, respectively (three seeds each): CPU 0.8479/0.8804 and GPU 0.8501/0.8825. The dash-dot line marks the 0.15 collapse threshold.}
+  \label{fig:lr_app}
+\end{figure}
 
-\textbf{Inherited weights are trapped in a narrow lr window.} Sweeping the fine-tuning learning rate at p60 separates the failure modes: lr $0.001$ survives ($0.86$); lr $0.01$ is the bimodal regime (dying ReLU in the deepest conv layers, where every activation collapses to zero); lr $0.1$ kills all seeds ($0.10$). The same pattern reproduces on the GPU (lr $0.001$ reaches $0.86$, lr $0.01$ is also bimodal with 2/8 collapse, and lr $0.1$ collapses to $0.10$). These findings raise concerns about retraining schedules that reintroduce large learning rates at high sparsity, although learning-rate rewinding itself is not directly evaluated in this study.
-
-\textbf{Fragile identity, stable statistics.} Re-running the same seed in a different numerical environment (CPU/torch 2.15 vs GPU/torch 2.5.1; these differ in both hardware and software version) diverges the dense baseline weights (max absolute difference $1.12$) and yields largely non-overlapping sets of kept channels: per layer, the two platforms share only $\approx 46\%$ of a layer's kept channels on average (measured as the overlap $|A\cap B|/|A|$ of the kept-index sets, averaged over the five conv layers), and the \emph{set} of collapsing seeds changes (CPU: seeds 0,7; GPU: seeds 3,6), yet the observed collapse fraction is 2/8 on both. The identity of collapsing seeds is thus decided by numerical detail, while the collapse fraction is consistent across the two environments.
-
-\section{Discussion}
-\label{sec:discussion}
-
-\textbf{At high compression the method choice is unambiguous.} Taken together, RQ1 and RQ3 show structured pruning dominates on both axes at p80: it is simultaneously more accurate, more consistent, and (on compute-bound workloads) faster than unstructured pruning. The trade-off between speedup and robustness exists only in the middle (p40--p60, with the onset platform-dependent: CPU collapses at p60, GPU degrades from p40), where the method that accelerates is also the one that can collapse.
-
-\textbf{Hardware choice is not obvious either.} Because realization is governed by the overhead-to-compute ratio, deployment hardware should be chosen by that regime, not by the assumption that GPUs are always faster. At batch-1, the pruned model is faster on CPU ($0.309$\,ms) than GPU ($0.399$\,ms); at batch 128 the GPU's compute advantage returns. This is a single model on a single machine pair, so we offer it as a hypothesis rather than a law.
-
-\textbf{What transfers, what does not.} Across the two platforms, the qualitative conclusions (accuracy, the presence of collapse, lr sensitivity) all transfer; the numerical identities (which weights, which channels, which seeds) do not. This is our sharpest mechanistic finding: the collapse is a property of the fragile lr regime, not of any particular mask or initialization.
-
-\textbf{Limitations.} (1) All results are on a single architecture/dataset (AlexNet on CIFAR-10); transferability of the realization findings across models is claimed, not demonstrated. (2) The CPU--GPU comparison bundles hardware with a torch-version difference (2.15 vs 2.5.1); every headline conclusion reproduces on both platforms, so we report robustness rather than a clean isolation. (3) The collapse rate is estimated from $n=8$ (2/8); its 95\% confidence interval is wide ($\approx [3\%, 65\%]$), so we report the count, not a precise rate. (4) Realization values are specific to the measured machines; they illustrate the overhead-to-compute mechanism but are not portable constants.
-
-\section{Conclusion}
-\label{sec:conclusion}
-
-We asked when nominal pruning gains become practical speedup. The answer is governed by a single hardware-specific variable --- the overhead-to-compute ratio: unstructured pruning never accelerates a dense backend, and structured pruning accelerates only when the workload is compute-bound. At high compression the accuracy advantage reverses in favor of structured pruning, and inherited weights are trapped in a narrow learning-rate window whose collapse identity is fragile to numerical detail even though the observed collapse fraction is 2/8 on both platforms. Future work should validate these findings across architectures, constrain the collapse rate with more seeds, and isolate the torch-version contribution to cross-platform divergence with a matched-version rerun. The practical upshot is that pruning's payoff --- and the hardware it should run on --- should be decided by measured realization, not by nominal compression.
-
-\begin{thebibliography}{9}
-
-\bibitem{han2015}
-S.~Han, J.~Pool, J.~Tran, and W.~J.~Dally.
-\newblock Learning both weights and connections for efficient neural networks.
-\newblock In \emph{NeurIPS}, 2015.
-
-\bibitem{li2017}
-H.~Li, A.~Kadav, I.~Durdanovic, H.~Samet, and H.~P.~Graf.
-\newblock Pruning filters for efficient convnets.
-\newblock In \emph{ICLR}, 2017.
-
-\bibitem{liu2019}
-Z.~Liu, M.~Sun, T.~Zhou, G.~Huang, and T.~Darrell.
-\newblock Rethinking the value of network pruning.
-\newblock In \emph{ICLR}, 2019.
-
-\bibitem{gale2019}
-T.~Gale, E.~Elsen, and S.~Hooker.
-\newblock The state of sparsity in deep neural networks.
-\newblock \emph{arXiv:1902.09574}, 2019.
-
-\bibitem{renda2020}
-A.~Renda, J.~Frankle, and M.~Carbin.
-\newblock Comparing rewinding and fine-tuning in neural network pruning.
-\newblock In \emph{ICLR}, 2020.
-
-\bibitem{liao2024}
-Z.~Liao, V.~Qu\'etu, V.-T.~Nguyen, and E.~Tartaglione.
-\newblock Layer collapse can be induced by unstructured pruning.
-\newblock In \emph{TMLR}, 2026.
-
-\end{thebibliography}
-
-\appendix
-
-\section{Reproducibility and Extended Details}
-\label{sec:appendix}
-
-\textbf{Code and data.} Code and all result files (accuracy, latency, MACs) are available at \url{https://github.com/Vic17tor/DL-project} --- branch \texttt{main} holds the CPU runs, branch \texttt{gpu} the GPU runs. The fixed hyperparameters are in \texttt{config.py}; the README lists the full reproduction steps.
-
-\textbf{Parent $\times$ path diagnostic.} To localize the source of the p60 collapse, we crossed 8 parent dense baselines with 3 fine-tuning data orders (24 runs minus 3 diagonal duplicates). Three parents were \emph{robust} (never collapse), three \emph{unstable} (collapse on some paths), and two \emph{weak}. Post-prune accuracy does not predict the fine-tune outcome (Spearman $\rho = +0.26$); a shuffle-divergence heuristic separates the cases (divergence $>0.6$ always collapses, $<0.05$ always survives).
-
-\textbf{Full batch-size sweep.} Batch-1 speedups are in Table~\ref{tab:latency}; the full sweep ($\{1,2,4,8,16,32,64,128\}$) for structured p60/p80 is: on the CPU (32 threads) p80 reaches $2.55\times$ (batch 1), $8.07\times$ (batch 64), and $9.71\times$ (batch 128); on the GPU p80 reaches $0.94\times$ (batch 1), $1.31\times$ (batch 64), and $2.27\times$ (batch 128). The complete per-cell table is in \texttt{outputs/analysis\_v2.csv}.
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.5\linewidth]{figures/fig4_collapse.pdf}
+  \caption{Per-seed default structured p60 fine-tuning test accuracy (eight matched parent/recovery seeds per platform); the dashed line marks the 0.15 collapse threshold. Parent and recovery seeds are identical on this diagonal experiment.}
+  \label{fig:collapse}
+\end{figure}
 
 \end{document}

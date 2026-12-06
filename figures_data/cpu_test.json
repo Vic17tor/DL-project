@@ -1,0 +1,1441 @@
+{
+  "pair_threshold": 0.005,
+  "rules": [
+    "all best_* evaluated",
+    "test is the headline number",
+    "test < val is expected (selection bias)",
+    "pairs at 0.5pp; no re-search if none survives"
+  ],
+  "rows": [
+    {
+      "tag": "baseline",
+      "seed": 0,
+      "method": "dense",
+      "ratio": 0.0,
+      "parent": 0,
+      "val_acc": 0.9056,
+      "test_acc": 0.9004,
+      "gap": 0.005199999999999982
+    },
+    {
+      "tag": "baseline",
+      "seed": 1,
+      "method": "dense",
+      "ratio": 0.0,
+      "parent": 1,
+      "val_acc": 0.9034,
+      "test_acc": 0.8998,
+      "gap": 0.0035999999999999366
+    },
+    {
+      "tag": "baseline",
+      "seed": 2,
+      "method": "dense",
+      "ratio": 0.0,
+      "parent": 2,
+      "val_acc": 0.9054,
+      "test_acc": 0.9006,
+      "gap": 0.0048000000000000265
+    },
+    {
+      "tag": "baseline",
+      "seed": 3,
+      "method": "dense",
+      "ratio": 0.0,
+      "parent": 3,
+      "val_acc": 0.902,
+      "test_acc": 0.8967,
+      "gap": 0.005299999999999971
+    },
+    {
+      "tag": "baseline",
+      "seed": 4,
+      "method": "dense",
+      "ratio": 0.0,
+      "parent": 4,
+      "val_acc": 0.903,
+      "test_acc": 0.8944,
+      "gap": 0.008600000000000052
+    },
+    {
+      "tag": "baseline",
+      "seed": 5,
+      "method": "dense",
+      "ratio": 0.0,
+      "parent": 5,
+      "val_acc": 0.899,
+      "test_acc": 0.8972,
+      "gap": 0.0018000000000000238
+    },
+    {
+      "tag": "baseline",
+      "seed": 6,
+      "method": "dense",
+      "ratio": 0.0,
+      "parent": 6,
+      "val_acc": 0.903,
+      "test_acc": 0.8987,
+      "gap": 0.0042999999999999705
+    },
+    {
+      "tag": "baseline",
+      "seed": 7,
+      "method": "dense",
+      "ratio": 0.0,
+      "parent": 7,
+      "val_acc": 0.9014,
+      "test_acc": 0.8955,
+      "gap": 0.005900000000000016
+    },
+    {
+      "tag": "structured_p10_finetune",
+      "seed": 0,
+      "method": "structured",
+      "ratio": 0.1,
+      "parent": 0,
+      "val_acc": 0.9032,
+      "test_acc": 0.8954,
+      "gap": 0.007800000000000029
+    },
+    {
+      "tag": "structured_p10_finetune",
+      "seed": 1,
+      "method": "structured",
+      "ratio": 0.1,
+      "parent": 1,
+      "val_acc": 0.9036,
+      "test_acc": 0.9011,
+      "gap": 0.0024999999999999467
+    },
+    {
+      "tag": "structured_p10_finetune",
+      "seed": 2,
+      "method": "structured",
+      "ratio": 0.1,
+      "parent": 2,
+      "val_acc": 0.9012,
+      "test_acc": 0.8971,
+      "gap": 0.0040999999999999925
+    },
+    {
+      "tag": "structured_p20_finetune",
+      "seed": 0,
+      "method": "structured",
+      "ratio": 0.2,
+      "parent": 0,
+      "val_acc": 0.9012,
+      "test_acc": 0.8976,
+      "gap": 0.0036000000000000476
+    },
+    {
+      "tag": "structured_p20_finetune",
+      "seed": 1,
+      "method": "structured",
+      "ratio": 0.2,
+      "parent": 1,
+      "val_acc": 0.9002,
+      "test_acc": 0.8987,
+      "gap": 0.0014999999999999458
+    },
+    {
+      "tag": "structured_p20_finetune",
+      "seed": 2,
+      "method": "structured",
+      "ratio": 0.2,
+      "parent": 2,
+      "val_acc": 0.8996,
+      "test_acc": 0.8986,
+      "gap": 0.0010000000000000009
+    },
+    {
+      "tag": "structured_p20_ft100_lr01",
+      "seed": 0,
+      "method": "structured",
+      "ratio": 0.2,
+      "parent": 0,
+      "val_acc": 0.899,
+      "test_acc": 0.8914,
+      "gap": 0.007600000000000051
+    },
+    {
+      "tag": "structured_p20_ft100_lr01",
+      "seed": 1,
+      "method": "structured",
+      "ratio": 0.2,
+      "parent": 1,
+      "val_acc": 0.8984,
+      "test_acc": 0.8927,
+      "gap": 0.005699999999999927
+    },
+    {
+      "tag": "structured_p20_ft100_lr01",
+      "seed": 2,
+      "method": "structured",
+      "ratio": 0.2,
+      "parent": 2,
+      "val_acc": 0.8962,
+      "test_acc": 0.8929,
+      "gap": 0.0032999999999999696
+    },
+    {
+      "tag": "structured_p20_ft20_lr1",
+      "seed": 0,
+      "method": "structured",
+      "ratio": 0.2,
+      "parent": 0,
+      "val_acc": 0.1,
+      "test_acc": 0.1,
+      "gap": 0.0
+    },
+    {
+      "tag": "structured_p20_ft20_lr1",
+      "seed": 1,
+      "method": "structured",
+      "ratio": 0.2,
+      "parent": 1,
+      "val_acc": 0.1,
+      "test_acc": 0.1,
+      "gap": 0.0
+    },
+    {
+      "tag": "structured_p20_ft20_lr1",
+      "seed": 2,
+      "method": "structured",
+      "ratio": 0.2,
+      "parent": 2,
+      "val_acc": 0.1,
+      "test_acc": 0.1,
+      "gap": 0.0
+    },
+    {
+      "tag": "structured_p20_ft_ctl",
+      "seed": 0,
+      "method": "structured",
+      "ratio": 0.2,
+      "parent": 0,
+      "val_acc": 0.1,
+      "test_acc": 0.1,
+      "gap": 0.0
+    },
+    {
+      "tag": "structured_p20_ft_ctl",
+      "seed": 1,
+      "method": "structured",
+      "ratio": 0.2,
+      "parent": 1,
+      "val_acc": 0.1,
+      "test_acc": 0.1,
+      "gap": 0.0
+    },
+    {
+      "tag": "structured_p20_ft_ctl",
+      "seed": 2,
+      "method": "structured",
+      "ratio": 0.2,
+      "parent": 2,
+      "val_acc": 0.1,
+      "test_acc": 0.1,
+      "gap": 0.0
+    },
+    {
+      "tag": "structured_p20_scratch20",
+      "seed": 0,
+      "method": "structured",
+      "ratio": 0.2,
+      "parent": 0,
+      "val_acc": 0.8682,
+      "test_acc": 0.8582,
+      "gap": 0.010000000000000009
+    },
+    {
+      "tag": "structured_p20_scratch20",
+      "seed": 1,
+      "method": "structured",
+      "ratio": 0.2,
+      "parent": 1,
+      "val_acc": 0.87,
+      "test_acc": 0.8667,
+      "gap": 0.0032999999999999696
+    },
+    {
+      "tag": "structured_p20_scratch20",
+      "seed": 2,
+      "method": "structured",
+      "ratio": 0.2,
+      "parent": 2,
+      "val_acc": 0.8764,
+      "test_acc": 0.8692,
+      "gap": 0.007199999999999984
+    },
+    {
+      "tag": "structured_p20_scratch",
+      "seed": 0,
+      "method": "structured",
+      "ratio": 0.2,
+      "parent": 0,
+      "val_acc": 0.9034,
+      "test_acc": 0.893,
+      "gap": 0.010399999999999965
+    },
+    {
+      "tag": "structured_p20_scratch",
+      "seed": 1,
+      "method": "structured",
+      "ratio": 0.2,
+      "parent": 1,
+      "val_acc": 0.905,
+      "test_acc": 0.8923,
+      "gap": 0.012700000000000045
+    },
+    {
+      "tag": "structured_p20_scratch",
+      "seed": 2,
+      "method": "structured",
+      "ratio": 0.2,
+      "parent": 2,
+      "val_acc": 0.8988,
+      "test_acc": 0.8962,
+      "gap": 0.0026000000000000467
+    },
+    {
+      "tag": "structured_p40_finetune",
+      "seed": 0,
+      "method": "structured",
+      "ratio": 0.4,
+      "parent": 0,
+      "val_acc": 0.8938,
+      "test_acc": 0.8912,
+      "gap": 0.0026000000000000467
+    },
+    {
+      "tag": "structured_p40_finetune",
+      "seed": 1,
+      "method": "structured",
+      "ratio": 0.4,
+      "parent": 1,
+      "val_acc": 0.888,
+      "test_acc": 0.8871,
+      "gap": 0.0009000000000000119
+    },
+    {
+      "tag": "structured_p40_finetune",
+      "seed": 2,
+      "method": "structured",
+      "ratio": 0.4,
+      "parent": 2,
+      "val_acc": 0.8918,
+      "test_acc": 0.8893,
+      "gap": 0.0025000000000000577
+    },
+    {
+      "tag": "structured_p40_ft100_lr01",
+      "seed": 0,
+      "method": "structured",
+      "ratio": 0.4,
+      "parent": 0,
+      "val_acc": 0.8968,
+      "test_acc": 0.89,
+      "gap": 0.006800000000000028
+    },
+    {
+      "tag": "structured_p40_ft100_lr01",
+      "seed": 1,
+      "method": "structured",
+      "ratio": 0.4,
+      "parent": 1,
+      "val_acc": 0.8952,
+      "test_acc": 0.8853,
+      "gap": 0.00990000000000002
+    },
+    {
+      "tag": "structured_p40_ft100_lr01",
+      "seed": 2,
+      "method": "structured",
+      "ratio": 0.4,
+      "parent": 2,
+      "val_acc": 0.897,
+      "test_acc": 0.8905,
+      "gap": 0.006500000000000061
+    },
+    {
+      "tag": "structured_p40_ft20_lr1",
+      "seed": 0,
+      "method": "structured",
+      "ratio": 0.4,
+      "parent": 0,
+      "val_acc": 0.1,
+      "test_acc": 0.1,
+      "gap": 0.0
+    },
+    {
+      "tag": "structured_p40_ft20_lr1",
+      "seed": 1,
+      "method": "structured",
+      "ratio": 0.4,
+      "parent": 1,
+      "val_acc": 0.1,
+      "test_acc": 0.1,
+      "gap": 0.0
+    },
+    {
+      "tag": "structured_p40_ft20_lr1",
+      "seed": 2,
+      "method": "structured",
+      "ratio": 0.4,
+      "parent": 2,
+      "val_acc": 0.1,
+      "test_acc": 0.1,
+      "gap": 0.0
+    },
+    {
+      "tag": "structured_p40_ft_ctl",
+      "seed": 0,
+      "method": "structured",
+      "ratio": 0.4,
+      "parent": 0,
+      "val_acc": 0.1,
+      "test_acc": 0.1,
+      "gap": 0.0
+    },
+    {
+      "tag": "structured_p40_ft_ctl",
+      "seed": 1,
+      "method": "structured",
+      "ratio": 0.4,
+      "parent": 1,
+      "val_acc": 0.1,
+      "test_acc": 0.1,
+      "gap": 0.0
+    },
+    {
+      "tag": "structured_p40_ft_ctl",
+      "seed": 2,
+      "method": "structured",
+      "ratio": 0.4,
+      "parent": 2,
+      "val_acc": 0.1,
+      "test_acc": 0.1,
+      "gap": 0.0
+    },
+    {
+      "tag": "structured_p40_scratch20",
+      "seed": 0,
+      "method": "structured",
+      "ratio": 0.4,
+      "parent": 0,
+      "val_acc": 0.8576,
+      "test_acc": 0.8563,
+      "gap": 0.0013000000000000789
+    },
+    {
+      "tag": "structured_p40_scratch20",
+      "seed": 1,
+      "method": "structured",
+      "ratio": 0.4,
+      "parent": 1,
+      "val_acc": 0.8738,
+      "test_acc": 0.8643,
+      "gap": 0.009500000000000064
+    },
+    {
+      "tag": "structured_p40_scratch20",
+      "seed": 2,
+      "method": "structured",
+      "ratio": 0.4,
+      "parent": 2,
+      "val_acc": 0.8686,
+      "test_acc": 0.8662,
+      "gap": 0.0024000000000000687
+    },
+    {
+      "tag": "structured_p40_scratch",
+      "seed": 0,
+      "method": "structured",
+      "ratio": 0.4,
+      "parent": 0,
+      "val_acc": 0.8982,
+      "test_acc": 0.8941,
+      "gap": 0.0040999999999999925
+    },
+    {
+      "tag": "structured_p40_scratch",
+      "seed": 1,
+      "method": "structured",
+      "ratio": 0.4,
+      "parent": 1,
+      "val_acc": 0.899,
+      "test_acc": 0.8943,
+      "gap": 0.0047000000000000375
+    },
+    {
+      "tag": "structured_p40_scratch",
+      "seed": 2,
+      "method": "structured",
+      "ratio": 0.4,
+      "parent": 2,
+      "val_acc": 0.8994,
+      "test_acc": 0.8948,
+      "gap": 0.0045999999999999375
+    },
+    {
+      "tag": "structured_p55_finetune",
+      "seed": 0,
+      "method": "structured",
+      "ratio": 0.55,
+      "parent": 0,
+      "val_acc": 0.2054,
+      "test_acc": 0.1981,
+      "gap": 0.007300000000000001
+    },
+    {
+      "tag": "structured_p55_finetune",
+      "seed": 1,
+      "method": "structured",
+      "ratio": 0.55,
+      "parent": 1,
+      "val_acc": 0.7714,
+      "test_acc": 0.7728,
+      "gap": -0.0014000000000000679
+    },
+    {
+      "tag": "structured_p55_finetune",
+      "seed": 2,
+      "method": "structured",
+      "ratio": 0.55,
+      "parent": 2,
+      "val_acc": 0.7184,
+      "test_acc": 0.7157,
+      "gap": 0.0027000000000000357
+    },
+    {
+      "tag": "structured_p60_finetune",
+      "seed": 0,
+      "method": "structured",
+      "ratio": 0.6,
+      "parent": 0,
+      "val_acc": 0.1002,
+      "test_acc": 0.1006,
+      "gap": -0.0003999999999999976
+    },
+    {
+      "tag": "structured_p60_finetune",
+      "seed": 1,
+      "method": "structured",
+      "ratio": 0.6,
+      "parent": 1,
+      "val_acc": 0.7986,
+      "test_acc": 0.8009,
+      "gap": -0.0022999999999999687
+    },
+    {
+      "tag": "structured_p60_finetune",
+      "seed": 2,
+      "method": "structured",
+      "ratio": 0.6,
+      "parent": 2,
+      "val_acc": 0.6576,
+      "test_acc": 0.6534,
+      "gap": 0.0041999999999999815
+    },
+    {
+      "tag": "structured_p60_finetune",
+      "seed": 3,
+      "method": "structured",
+      "ratio": 0.6,
+      "parent": 3,
+      "val_acc": 0.7918,
+      "test_acc": 0.7854,
+      "gap": 0.006399999999999961
+    },
+    {
+      "tag": "structured_p60_finetune",
+      "seed": 4,
+      "method": "structured",
+      "ratio": 0.6,
+      "parent": 4,
+      "val_acc": 0.7518,
+      "test_acc": 0.749,
+      "gap": 0.0028000000000000247
+    },
+    {
+      "tag": "structured_p60_finetune",
+      "seed": 5,
+      "method": "structured",
+      "ratio": 0.6,
+      "parent": 5,
+      "val_acc": 0.8404,
+      "test_acc": 0.8384,
+      "gap": 0.0020000000000000018
+    },
+    {
+      "tag": "structured_p60_finetune",
+      "seed": 6,
+      "method": "structured",
+      "ratio": 0.6,
+      "parent": 6,
+      "val_acc": 0.708,
+      "test_acc": 0.7035,
+      "gap": 0.0044999999999999485
+    },
+    {
+      "tag": "structured_p60_finetune",
+      "seed": 7,
+      "method": "structured",
+      "ratio": 0.6,
+      "parent": 7,
+      "val_acc": 0.1018,
+      "test_acc": 0.102,
+      "gap": -0.00019999999999999185
+    },
+    {
+      "tag": "structured_p60_ft100_lr01",
+      "seed": 0,
+      "method": "structured",
+      "ratio": 0.6,
+      "parent": 0,
+      "val_acc": 0.8408,
+      "test_acc": 0.8274,
+      "gap": 0.013399999999999967
+    },
+    {
+      "tag": "structured_p60_ft100_lr01",
+      "seed": 1,
+      "method": "structured",
+      "ratio": 0.6,
+      "parent": 1,
+      "val_acc": 0.8668,
+      "test_acc": 0.8619,
+      "gap": 0.0049000000000000155
+    },
+    {
+      "tag": "structured_p60_ft100_lr01",
+      "seed": 2,
+      "method": "structured",
+      "ratio": 0.6,
+      "parent": 2,
+      "val_acc": 0.8276,
+      "test_acc": 0.8191,
+      "gap": 0.008499999999999952
+    },
+    {
+      "tag": "structured_p60_ft20_lr1",
+      "seed": 0,
+      "method": "structured",
+      "ratio": 0.6,
+      "parent": 0,
+      "val_acc": 0.1,
+      "test_acc": 0.1,
+      "gap": 0.0
+    },
+    {
+      "tag": "structured_p60_ft20_lr1",
+      "seed": 1,
+      "method": "structured",
+      "ratio": 0.6,
+      "parent": 1,
+      "val_acc": 0.1,
+      "test_acc": 0.1,
+      "gap": 0.0
+    },
+    {
+      "tag": "structured_p60_ft20_lr1",
+      "seed": 2,
+      "method": "structured",
+      "ratio": 0.6,
+      "parent": 2,
+      "val_acc": 0.1,
+      "test_acc": 0.1,
+      "gap": 0.0
+    },
+    {
+      "tag": "structured_p60_ft_ctl",
+      "seed": 0,
+      "method": "structured",
+      "ratio": 0.6,
+      "parent": 0,
+      "val_acc": 0.1,
+      "test_acc": 0.1,
+      "gap": 0.0
+    },
+    {
+      "tag": "structured_p60_ft_ctl",
+      "seed": 1,
+      "method": "structured",
+      "ratio": 0.6,
+      "parent": 1,
+      "val_acc": 0.1,
+      "test_acc": 0.1,
+      "gap": 0.0
+    },
+    {
+      "tag": "structured_p60_ft_ctl",
+      "seed": 2,
+      "method": "structured",
+      "ratio": 0.6,
+      "parent": 2,
+      "val_acc": 0.1,
+      "test_acc": 0.1,
+      "gap": 0.0
+    },
+    {
+      "tag": "structured_p60_ft_par0_path1",
+      "seed": 1,
+      "method": "structured",
+      "ratio": 0.6,
+      "parent": 0,
+      "val_acc": 0.877,
+      "test_acc": 0.8679,
+      "gap": 0.009099999999999997
+    },
+    {
+      "tag": "structured_p60_ft_par0_path2",
+      "seed": 2,
+      "method": "structured",
+      "ratio": 0.6,
+      "parent": 0,
+      "val_acc": 0.2058,
+      "test_acc": 0.2072,
+      "gap": -0.0013999999999999846
+    },
+    {
+      "tag": "structured_p60_ft_par1_path0",
+      "seed": 0,
+      "method": "structured",
+      "ratio": 0.6,
+      "parent": 1,
+      "val_acc": 0.8034,
+      "test_acc": 0.8116,
+      "gap": -0.008199999999999985
+    },
+    {
+      "tag": "structured_p60_ft_par1_path2",
+      "seed": 2,
+      "method": "structured",
+      "ratio": 0.6,
+      "parent": 1,
+      "val_acc": 0.8068,
+      "test_acc": 0.8093,
+      "gap": -0.0025000000000000577
+    },
+    {
+      "tag": "structured_p60_ft_par2_path0",
+      "seed": 0,
+      "method": "structured",
+      "ratio": 0.6,
+      "parent": 2,
+      "val_acc": 0.4834,
+      "test_acc": 0.4889,
+      "gap": -0.005500000000000005
+    },
+    {
+      "tag": "structured_p60_ft_par2_path1",
+      "seed": 1,
+      "method": "structured",
+      "ratio": 0.6,
+      "parent": 2,
+      "val_acc": 0.645,
+      "test_acc": 0.6485,
+      "gap": -0.0034999999999999476
+    },
+    {
+      "tag": "structured_p60_ft_par3_path0",
+      "seed": 0,
+      "method": "structured",
+      "ratio": 0.6,
+      "parent": 3,
+      "val_acc": 0.7866,
+      "test_acc": 0.7935,
+      "gap": -0.006900000000000017
+    },
+    {
+      "tag": "structured_p60_ft_par3_path1",
+      "seed": 1,
+      "method": "structured",
+      "ratio": 0.6,
+      "parent": 3,
+      "val_acc": 0.6584,
+      "test_acc": 0.657,
+      "gap": 0.0013999999999999568
+    },
+    {
+      "tag": "structured_p60_ft_par3_path2",
+      "seed": 2,
+      "method": "structured",
+      "ratio": 0.6,
+      "parent": 3,
+      "val_acc": 0.8612,
+      "test_acc": 0.8626,
+      "gap": -0.0014000000000000679
+    },
+    {
+      "tag": "structured_p60_ft_par4_path0",
+      "seed": 0,
+      "method": "structured",
+      "ratio": 0.6,
+      "parent": 4,
+      "val_acc": 0.8194,
+      "test_acc": 0.8182,
+      "gap": 0.0011999999999999789
+    },
+    {
+      "tag": "structured_p60_ft_par4_path1",
+      "seed": 1,
+      "method": "structured",
+      "ratio": 0.6,
+      "parent": 4,
+      "val_acc": 0.7954,
+      "test_acc": 0.799,
+      "gap": -0.0036000000000000476
+    },
+    {
+      "tag": "structured_p60_ft_par4_path2",
+      "seed": 2,
+      "method": "structured",
+      "ratio": 0.6,
+      "parent": 4,
+      "val_acc": 0.1206,
+      "test_acc": 0.1209,
+      "gap": -0.0002999999999999947
+    },
+    {
+      "tag": "structured_p60_ft_par5_path0",
+      "seed": 0,
+      "method": "structured",
+      "ratio": 0.6,
+      "parent": 5,
+      "val_acc": 0.8586,
+      "test_acc": 0.857,
+      "gap": 0.0016000000000000458
+    },
+    {
+      "tag": "structured_p60_ft_par5_path1",
+      "seed": 1,
+      "method": "structured",
+      "ratio": 0.6,
+      "parent": 5,
+      "val_acc": 0.8576,
+      "test_acc": 0.8562,
+      "gap": 0.0014000000000000679
+    },
+    {
+      "tag": "structured_p60_ft_par5_path2",
+      "seed": 2,
+      "method": "structured",
+      "ratio": 0.6,
+      "parent": 5,
+      "val_acc": 0.8654,
+      "test_acc": 0.8616,
+      "gap": 0.0037999999999999146
+    },
+    {
+      "tag": "structured_p60_ft_par6_path0",
+      "seed": 0,
+      "method": "structured",
+      "ratio": 0.6,
+      "parent": 6,
+      "val_acc": 0.1004,
+      "test_acc": 0.1012,
+      "gap": -0.0007999999999999952
+    },
+    {
+      "tag": "structured_p60_ft_par6_path1",
+      "seed": 1,
+      "method": "structured",
+      "ratio": 0.6,
+      "parent": 6,
+      "val_acc": 0.8378,
+      "test_acc": 0.8388,
+      "gap": -0.0010000000000000009
+    },
+    {
+      "tag": "structured_p60_ft_par6_path2",
+      "seed": 2,
+      "method": "structured",
+      "ratio": 0.6,
+      "parent": 6,
+      "val_acc": 0.8518,
+      "test_acc": 0.8521,
+      "gap": -0.00029999999999996696
+    },
+    {
+      "tag": "structured_p60_ft_par7_path0",
+      "seed": 0,
+      "method": "structured",
+      "ratio": 0.6,
+      "parent": 7,
+      "val_acc": 0.8386,
+      "test_acc": 0.8316,
+      "gap": 0.007000000000000006
+    },
+    {
+      "tag": "structured_p60_ft_par7_path1",
+      "seed": 1,
+      "method": "structured",
+      "ratio": 0.6,
+      "parent": 7,
+      "val_acc": 0.8476,
+      "test_acc": 0.8388,
+      "gap": 0.00880000000000003
+    },
+    {
+      "tag": "structured_p60_ft_par7_path2",
+      "seed": 2,
+      "method": "structured",
+      "ratio": 0.6,
+      "parent": 7,
+      "val_acc": 0.852,
+      "test_acc": 0.8463,
+      "gap": 0.005699999999999927
+    },
+    {
+      "tag": "structured_p60_ft_repro",
+      "seed": 0,
+      "method": "structured",
+      "ratio": 0.6,
+      "parent": 0,
+      "val_acc": 0.1002,
+      "test_acc": 0.1006,
+      "gap": -0.0003999999999999976
+    },
+    {
+      "tag": "structured_p60_scratch20",
+      "seed": 0,
+      "method": "structured",
+      "ratio": 0.6,
+      "parent": 0,
+      "val_acc": 0.855,
+      "test_acc": 0.8479,
+      "gap": 0.007099999999999995
+    },
+    {
+      "tag": "structured_p60_scratch20",
+      "seed": 1,
+      "method": "structured",
+      "ratio": 0.6,
+      "parent": 1,
+      "val_acc": 0.8534,
+      "test_acc": 0.8498,
+      "gap": 0.0036000000000000476
+    },
+    {
+      "tag": "structured_p60_scratch20",
+      "seed": 2,
+      "method": "structured",
+      "ratio": 0.6,
+      "parent": 2,
+      "val_acc": 0.8568,
+      "test_acc": 0.847,
+      "gap": 0.009800000000000031
+    },
+    {
+      "tag": "structured_p60_scratch",
+      "seed": 0,
+      "method": "structured",
+      "ratio": 0.6,
+      "parent": 0,
+      "val_acc": 0.8922,
+      "test_acc": 0.8889,
+      "gap": 0.0032999999999999696
+    },
+    {
+      "tag": "structured_p60_scratch",
+      "seed": 1,
+      "method": "structured",
+      "ratio": 0.6,
+      "parent": 1,
+      "val_acc": 0.8858,
+      "test_acc": 0.8787,
+      "gap": 0.007099999999999995
+    },
+    {
+      "tag": "structured_p60_scratch",
+      "seed": 2,
+      "method": "structured",
+      "ratio": 0.6,
+      "parent": 2,
+      "val_acc": 0.892,
+      "test_acc": 0.8804,
+      "gap": 0.011600000000000055
+    },
+    {
+      "tag": "structured_p80_finetune",
+      "seed": 0,
+      "method": "structured",
+      "ratio": 0.8,
+      "parent": 0,
+      "val_acc": 0.7996,
+      "test_acc": 0.7968,
+      "gap": 0.0028000000000000247
+    },
+    {
+      "tag": "structured_p80_finetune",
+      "seed": 1,
+      "method": "structured",
+      "ratio": 0.8,
+      "parent": 1,
+      "val_acc": 0.8308,
+      "test_acc": 0.8234,
+      "gap": 0.007399999999999962
+    },
+    {
+      "tag": "structured_p80_finetune",
+      "seed": 2,
+      "method": "structured",
+      "ratio": 0.8,
+      "parent": 2,
+      "val_acc": 0.7358,
+      "test_acc": 0.7297,
+      "gap": 0.006099999999999994
+    },
+    {
+      "tag": "structured_p80_finetune",
+      "seed": 3,
+      "method": "structured",
+      "ratio": 0.8,
+      "parent": 3,
+      "val_acc": 0.8146,
+      "test_acc": 0.8061,
+      "gap": 0.008499999999999952
+    },
+    {
+      "tag": "structured_p80_finetune",
+      "seed": 4,
+      "method": "structured",
+      "ratio": 0.8,
+      "parent": 4,
+      "val_acc": 0.8256,
+      "test_acc": 0.8212,
+      "gap": 0.0043999999999999595
+    },
+    {
+      "tag": "structured_p80_finetune",
+      "seed": 5,
+      "method": "structured",
+      "ratio": 0.8,
+      "parent": 5,
+      "val_acc": 0.7834,
+      "test_acc": 0.7827,
+      "gap": 0.0007000000000000339
+    },
+    {
+      "tag": "structured_p80_finetune",
+      "seed": 6,
+      "method": "structured",
+      "ratio": 0.8,
+      "parent": 6,
+      "val_acc": 0.8018,
+      "test_acc": 0.7996,
+      "gap": 0.0021999999999999797
+    },
+    {
+      "tag": "structured_p80_finetune",
+      "seed": 7,
+      "method": "structured",
+      "ratio": 0.8,
+      "parent": 7,
+      "val_acc": 0.7952,
+      "test_acc": 0.7875,
+      "gap": 0.00770000000000004
+    },
+    {
+      "tag": "structured_p80_ft100_lr01",
+      "seed": 0,
+      "method": "structured",
+      "ratio": 0.8,
+      "parent": 0,
+      "val_acc": 0.8538,
+      "test_acc": 0.8426,
+      "gap": 0.011199999999999988
+    },
+    {
+      "tag": "structured_p80_ft100_lr01",
+      "seed": 1,
+      "method": "structured",
+      "ratio": 0.8,
+      "parent": 1,
+      "val_acc": 0.86,
+      "test_acc": 0.855,
+      "gap": 0.0050000000000000044
+    },
+    {
+      "tag": "structured_p80_ft100_lr01",
+      "seed": 2,
+      "method": "structured",
+      "ratio": 0.8,
+      "parent": 2,
+      "val_acc": 0.825,
+      "test_acc": 0.8238,
+      "gap": 0.0011999999999999789
+    },
+    {
+      "tag": "structured_p80_ft20_lr1",
+      "seed": 0,
+      "method": "structured",
+      "ratio": 0.8,
+      "parent": 0,
+      "val_acc": 0.1,
+      "test_acc": 0.1,
+      "gap": 0.0
+    },
+    {
+      "tag": "structured_p80_ft20_lr1",
+      "seed": 1,
+      "method": "structured",
+      "ratio": 0.8,
+      "parent": 1,
+      "val_acc": 0.1,
+      "test_acc": 0.1,
+      "gap": 0.0
+    },
+    {
+      "tag": "structured_p80_ft20_lr1",
+      "seed": 2,
+      "method": "structured",
+      "ratio": 0.8,
+      "parent": 2,
+      "val_acc": 0.1,
+      "test_acc": 0.1,
+      "gap": 0.0
+    },
+    {
+      "tag": "structured_p80_ft_ctl",
+      "seed": 0,
+      "method": "structured",
+      "ratio": 0.8,
+      "parent": 0,
+      "val_acc": 0.1,
+      "test_acc": 0.1,
+      "gap": 0.0
+    },
+    {
+      "tag": "structured_p80_ft_ctl",
+      "seed": 1,
+      "method": "structured",
+      "ratio": 0.8,
+      "parent": 1,
+      "val_acc": 0.1,
+      "test_acc": 0.1,
+      "gap": 0.0
+    },
+    {
+      "tag": "structured_p80_ft_ctl",
+      "seed": 2,
+      "method": "structured",
+      "ratio": 0.8,
+      "parent": 2,
+      "val_acc": 0.1,
+      "test_acc": 0.1,
+      "gap": 0.0
+    },
+    {
+      "tag": "structured_p80_scratch20",
+      "seed": 0,
+      "method": "structured",
+      "ratio": 0.8,
+      "parent": 0,
+      "val_acc": 0.813,
+      "test_acc": 0.8033,
+      "gap": 0.009699999999999931
+    },
+    {
+      "tag": "structured_p80_scratch20",
+      "seed": 1,
+      "method": "structured",
+      "ratio": 0.8,
+      "parent": 1,
+      "val_acc": 0.821,
+      "test_acc": 0.8109,
+      "gap": 0.010099999999999998
+    },
+    {
+      "tag": "structured_p80_scratch20",
+      "seed": 2,
+      "method": "structured",
+      "ratio": 0.8,
+      "parent": 2,
+      "val_acc": 0.8148,
+      "test_acc": 0.8117,
+      "gap": 0.0030999999999999917
+    },
+    {
+      "tag": "structured_p80_scratch",
+      "seed": 0,
+      "method": "structured",
+      "ratio": 0.8,
+      "parent": 0,
+      "val_acc": 0.8558,
+      "test_acc": 0.8511,
+      "gap": 0.0047000000000000375
+    },
+    {
+      "tag": "structured_p80_scratch",
+      "seed": 1,
+      "method": "structured",
+      "ratio": 0.8,
+      "parent": 1,
+      "val_acc": 0.8632,
+      "test_acc": 0.8511,
+      "gap": 0.0121
+    },
+    {
+      "tag": "structured_p80_scratch",
+      "seed": 2,
+      "method": "structured",
+      "ratio": 0.8,
+      "parent": 2,
+      "val_acc": 0.867,
+      "test_acc": 0.8547,
+      "gap": 0.012299999999999978
+    },
+    {
+      "tag": "unstructured_p20_finetune",
+      "seed": 0,
+      "method": "unstructured",
+      "ratio": 0.2,
+      "parent": 0,
+      "val_acc": 0.903,
+      "test_acc": 0.8984,
+      "gap": 0.0046000000000000485
+    },
+    {
+      "tag": "unstructured_p20_finetune",
+      "seed": 1,
+      "method": "unstructured",
+      "ratio": 0.2,
+      "parent": 1,
+      "val_acc": 0.8994,
+      "test_acc": 0.9012,
+      "gap": -0.0018000000000000238
+    },
+    {
+      "tag": "unstructured_p20_finetune",
+      "seed": 2,
+      "method": "unstructured",
+      "ratio": 0.2,
+      "parent": 2,
+      "val_acc": 0.9038,
+      "test_acc": 0.8972,
+      "gap": 0.00660000000000005
+    },
+    {
+      "tag": "unstructured_p40_finetune",
+      "seed": 0,
+      "method": "unstructured",
+      "ratio": 0.4,
+      "parent": 0,
+      "val_acc": 0.903,
+      "test_acc": 0.8975,
+      "gap": 0.00550000000000006
+    },
+    {
+      "tag": "unstructured_p40_finetune",
+      "seed": 1,
+      "method": "unstructured",
+      "ratio": 0.4,
+      "parent": 1,
+      "val_acc": 0.9,
+      "test_acc": 0.8986,
+      "gap": 0.0014000000000000679
+    },
+    {
+      "tag": "unstructured_p40_finetune",
+      "seed": 2,
+      "method": "unstructured",
+      "ratio": 0.4,
+      "parent": 2,
+      "val_acc": 0.9036,
+      "test_acc": 0.8955,
+      "gap": 0.008099999999999996
+    },
+    {
+      "tag": "unstructured_p60_finetune",
+      "seed": 0,
+      "method": "unstructured",
+      "ratio": 0.6,
+      "parent": 0,
+      "val_acc": 0.9016,
+      "test_acc": 0.895,
+      "gap": 0.006599999999999939
+    },
+    {
+      "tag": "unstructured_p60_finetune",
+      "seed": 1,
+      "method": "unstructured",
+      "ratio": 0.6,
+      "parent": 1,
+      "val_acc": 0.9006,
+      "test_acc": 0.8974,
+      "gap": 0.0031999999999999806
+    },
+    {
+      "tag": "unstructured_p60_finetune",
+      "seed": 2,
+      "method": "unstructured",
+      "ratio": 0.6,
+      "parent": 2,
+      "val_acc": 0.9028,
+      "test_acc": 0.8994,
+      "gap": 0.0034000000000000696
+    },
+    {
+      "tag": "unstructured_p80_finetune",
+      "seed": 0,
+      "method": "unstructured",
+      "ratio": 0.8,
+      "parent": 0,
+      "val_acc": 0.8548,
+      "test_acc": 0.8556,
+      "gap": -0.0008000000000000229
+    },
+    {
+      "tag": "unstructured_p80_finetune",
+      "seed": 1,
+      "method": "unstructured",
+      "ratio": 0.8,
+      "parent": 1,
+      "val_acc": 0.6546,
+      "test_acc": 0.6557,
+      "gap": -0.0010999999999999899
+    },
+    {
+      "tag": "unstructured_p80_finetune",
+      "seed": 2,
+      "method": "unstructured",
+      "ratio": 0.8,
+      "parent": 2,
+      "val_acc": 0.5772,
+      "test_acc": 0.5839,
+      "gap": -0.006699999999999928
+    },
+    {
+      "tag": "unstructured_p80_finetune",
+      "seed": 3,
+      "method": "unstructured",
+      "ratio": 0.8,
+      "parent": 3,
+      "val_acc": 0.7866,
+      "test_acc": 0.7748,
+      "gap": 0.011799999999999922
+    },
+    {
+      "tag": "unstructured_p80_finetune",
+      "seed": 4,
+      "method": "unstructured",
+      "ratio": 0.8,
+      "parent": 4,
+      "val_acc": 0.889,
+      "test_acc": 0.8821,
+      "gap": 0.006900000000000017
+    },
+    {
+      "tag": "unstructured_p80_finetune",
+      "seed": 5,
+      "method": "unstructured",
+      "ratio": 0.8,
+      "parent": 5,
+      "val_acc": 0.8874,
+      "test_acc": 0.8802,
+      "gap": 0.007199999999999984
+    },
+    {
+      "tag": "unstructured_p80_finetune",
+      "seed": 6,
+      "method": "unstructured",
+      "ratio": 0.8,
+      "parent": 6,
+      "val_acc": 0.6712,
+      "test_acc": 0.6682,
+      "gap": 0.0030000000000000027
+    },
+    {
+      "tag": "unstructured_p80_finetune",
+      "seed": 7,
+      "method": "unstructured",
+      "ratio": 0.8,
+      "parent": 7,
+      "val_acc": 0.7736,
+      "test_acc": 0.7752,
+      "gap": -0.0016000000000000458
+    },
+    {
+      "tag": "structured_p60_ft_lr001",
+      "seed": 0,
+      "method": "structured",
+      "ratio": 0.6,
+      "parent": 0,
+      "val_acc": 0.866,
+      "test_acc": 0.8558,
+      "gap": 0.0102
+    },
+    {
+      "tag": "structured_p60_ft_lr001",
+      "seed": 1,
+      "method": "structured",
+      "ratio": 0.6,
+      "parent": 1,
+      "val_acc": 0.859,
+      "test_acc": 0.8538,
+      "gap": 0.0052
+    },
+    {
+      "tag": "structured_p60_ft_lr001",
+      "seed": 2,
+      "method": "structured",
+      "ratio": 0.6,
+      "parent": 2,
+      "val_acc": 0.8518,
+      "test_acc": 0.8461,
+      "gap": 0.0057
+    },
+    {
+      "tag": "structured_p60_ft_lr001",
+      "seed": 3,
+      "method": "structured",
+      "ratio": 0.6,
+      "parent": 3,
+      "val_acc": 0.8658,
+      "test_acc": 0.8622,
+      "gap": 0.0036
+    },
+    {
+      "tag": "structured_p60_ft_lr001",
+      "seed": 4,
+      "method": "structured",
+      "ratio": 0.6,
+      "parent": 4,
+      "val_acc": 0.8648,
+      "test_acc": 0.8558,
+      "gap": 0.009
+    },
+    {
+      "tag": "structured_p60_ft_lr001",
+      "seed": 5,
+      "method": "structured",
+      "ratio": 0.6,
+      "parent": 5,
+      "val_acc": 0.8622,
+      "test_acc": 0.8602,
+      "gap": 0.002
+    },
+    {
+      "tag": "structured_p60_ft_lr001",
+      "seed": 6,
+      "method": "structured",
+      "ratio": 0.6,
+      "parent": 6,
+      "val_acc": 0.8586,
+      "test_acc": 0.8613,
+      "gap": -0.0027
+    },
+    {
+      "tag": "structured_p60_ft_lr001",
+      "seed": 7,
+      "method": "structured",
+      "ratio": 0.6,
+      "parent": 7,
+      "val_acc": 0.8598,
+      "test_acc": 0.8573,
+      "gap": 0.0025
+    }
+  ]
+}

@@ -25,6 +25,7 @@ from eval import evaluate
 from metrics import summary
 from model import AlexNetCIFAR
 from prune import (prune_unstructured, structured_keep_indices, build_compact)
+from train import get_device
 from utils import load_checkpoint_state
 
 # 0.10 and 0.55 are the RQ2 matched-nominal partners for unstructured p20 and
@@ -67,6 +68,9 @@ def main():
         cfg.data.root, os.path.join(base, "outputs", "indices.npz"),
         cfg.data.mean, cfg.data.std, cfg.train.batch_size, seed=0)
 
+    device = get_device()
+    print(f"device={device}")
+
     rows = []
     for seed in args.seeds:
         dense_path = os.path.join(base, "checkpoints", f"best_baseline_seed{seed}.pt")
@@ -74,8 +78,9 @@ def main():
             print(f"seed {seed}: missing dense checkpoint, skipped")
             continue
         dense = AlexNetCIFAR(tuple(cfg.model.conv_channels), cfg.data.num_classes)
-        dense.load_state_dict(load_checkpoint_state(dense_path, "cpu"))
-        dense_acc = evaluate(dense, val_loader, "cpu")["accuracy"]
+        dense.load_state_dict(load_checkpoint_state(dense_path, device))
+        dense = dense.to(device)
+        dense_acc = evaluate(dense, val_loader, device)["accuracy"]
         dense_eff = summary(dense)
         rows.append(dict(seed=seed, method="dense", ratio=0.0,
                          acc_post=None, acc_finetuned=dense_acc,
@@ -85,16 +90,16 @@ def main():
         for method in METHODS:
             for ratio in RATIOS:
                 pct = int(round(ratio * 100))
-                model = make_pruned(dense, method, ratio)
-                post = evaluate(model, val_loader, "cpu")["accuracy"]
+                model = make_pruned(dense, method, ratio).to(device)
+                post = evaluate(model, val_loader, device)["accuracy"]
                 eff = summary(model)
 
                 ft_path = os.path.join(
                     base, "checkpoints", f"best_{method}_p{pct}_finetune_seed{seed}.pt")
                 ft_acc = None
                 if os.path.exists(ft_path):
-                    model.load_state_dict(load_checkpoint_state(ft_path, "cpu"))
-                    ft_acc = evaluate(model, val_loader, "cpu")["accuracy"]
+                    model.load_state_dict(load_checkpoint_state(ft_path, device))
+                    ft_acc = evaluate(model, val_loader, device)["accuracy"]
 
                 rows.append(dict(seed=seed, method=method, ratio=ratio,
                                  acc_post=post, acc_finetuned=ft_acc,

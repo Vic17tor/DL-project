@@ -1,0 +1,15 @@
+% Compact replacement captions for the report figures.
+% Figure 1a: figures/fig2_speedup.pdf
+\caption{Measured batch-size speedup for S60, S80 and U80 across CPU (32 threads), CPU (1 thread) and GPU; the horizontal line denotes 1$\times$.}
+
+% Figure 1b: figures/fig1_accuracy.pdf
+\caption{Median fine-tuned accuracy with observed seed min--max ranges. Colour encodes platform; marker and line styles encode pruning structure. Horizontal offsets are visual only. Structured p60 has 2/8 failures per platform.}
+
+% Figure 3: figures/fig5_pareto.pdf
+\caption{Batch-1 median-point frontiers for dense, structured and unstructured p20--p80, and low-LR structured p60 (S60*); scratch is excluded. Panels use independent y-axis scales. S60* uses default p60 latency as a same-shape proxy. The GPU Dense--U60 difference is 0.0000122 ms, versus observed five-round ranges of 0.00218/0.00189 ms (Dense/U60); their ordering is not practically meaningful. Frontiers are descriptive, not statistical dominance tests; seed ranges are in Fig.~\ref{fig:accuracy}.}
+
+% Figure 4a: figures/fig3_lr.pdf
+\caption{Individual p60 fine-tuning runs by learning rate; horizontal jitter separates seeds. Horizontal references are 100-epoch scratch medians (CPU 0.8804; GPU 0.8825); the dash-dot line marks the 0.15 collapse threshold.}
+
+% Figure 4b: figures/fig4_collapse.pdf
+\caption{Per-seed default p60 fine-tuning accuracy (eight seeds per platform); the dashed line marks the 0.15 collapse threshold.}

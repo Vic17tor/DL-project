@@ -30,6 +30,8 @@ import glob
 import json
 import os
 import re
+import statistics
+from collections import defaultdict
 
 import torch
 
@@ -155,20 +157,26 @@ def main():
         print(f"\nselection gap: mean {sum(gaps) / len(gaps):+.4f} "
               f"min {min(gaps):+.4f} max {max(gaps):+.4f}  (n={len(gaps)})")
 
-    # ---- R4/R5: matched-accuracy pairs, fixed threshold -------------------
-    print("\n[matched accuracy on TEST, 0.5pp]")
-    cand = [r for r in rows if r["method"] in ("unstructured", "structured")]
-    found = False
-    for a in cand:
-        for b in cand:
-            if a["method"] == b["method"] or a["seed"] != b["seed"]:
-                continue
-            if abs(a["test_acc"] - b["test_acc"]) <= PAIR_THRESHOLD:
-                print(f"  seed {a['seed']}: {a['tag']} ({a['test_acc']:.4f}) vs "
-                      f"{b['tag']} ({b['test_acc']:.4f})")
-                found = True
-    if not found:
-        print("  no matched pair survives on test -> report the frontier (R5)")
+    # ---- R4/R5: report test accuracy of PRE-REGISTERED validation pairs -----
+    # Pairs are fixed on validation in outputs/matched_pairs_val.json; here we
+    # only look up test accuracy of those fixed arms. We never search for a pair
+    # using test accuracy, so the test set cannot drive pair selection.
+    print("\n[pre-registered pairs (validation), test accuracy reported]")
+    pairs_path = os.path.join(base, "outputs", "matched_pairs_val.json")
+    if not os.path.exists(pairs_path):
+        print("  matched_pairs_val.json missing -> run save_matched_pairs.py first")
+    else:
+        pre = json.load(open(pairs_path, encoding="utf-8"))["pairs"]
+        acc = defaultdict(list)
+        for r in rows:
+            if r["tag"].endswith("_finetune"):
+                acc[(r["method"], round(r["ratio"], 2))].append(r["test_acc"])
+        for p in pre:
+            uk, sk = (p["u_method"], p["u_ratio"]), (p["s_method"], p["s_ratio"])
+            if uk in acc and sk in acc:
+                ut, st = statistics.median(acc[uk]), statistics.median(acc[sk])
+                print(f"  u-p{int(p['u_ratio'] * 100)} ({ut:.4f}) vs "
+                      f"s-p{int(p['s_ratio'] * 100)} ({st:.4f})  {100 * (ut - st):+.2f}pp")
 
     print(f"\nwritten -> {out_path}")
 
